@@ -1,6 +1,6 @@
 # Drive Max USA — Website Redesign (2026)
 
-**Design-only project. No backend.** Plain HTML + CSS + Tailwind (CDN). No build step, no `npm`, no `node_modules` — open any `.html` file directly in a browser and it works.
+**Design-only project. No backend.** Plain HTML + CSS + **Bootstrap 5.3 (CDN)**. No build step, no `npm`, no `node_modules` — open any `.html` file directly in a browser and it works. (Migrated from Tailwind CDN → Bootstrap 5.3 for the dev team's stack; the brand design system in `css/tokens.css` is unchanged.)
 
 ## What this is
 Full redesign of the Drive Max USA dealership site (drivemaxusa.com). A pre-owned & luxury car dealer in Woodbury, NY. Financing-first model; key differentiator = **ITIN / Tax ID financing ("No SSN or DOB")**.
@@ -15,12 +15,12 @@ vdp.html                ← Vehicle detail page (gallery, tabs, pricing, Carfax)
 design.html             ← Design-system reference (colors, type, components)
 css/
   tokens.css            ← SINGLE SOURCE OF TRUTH (tokens + type + components)
+  bootstrap-bridge.css  ← Bootstrap↔tokens bridge: maps --bs-* vars + brand/alpha
+                          utilities, section rhythm, hover/size/gap helpers
 js/
-  tailwind.config.js    ← Tailwind CDN config (maps tokens → utilities)
   header.js             ← transparent header → solid on scroll
-  menu.js               ← mobile drawer (burger) open/close
-  tabs.js               ← accessible search tabs
   carousel.js           ← featured-inventory arrow scroller
+  (mobile drawer = Bootstrap offcanvas; search/detail tabs = Bootstrap tabs — no custom JS)
   cards.js              ← inventory-card quick actions (Save / Send to phone / Share)
   srp.js                ← SRP inventory data + client-side filter/sort/render
   vdp.js                ← VDP gallery (thumbnail → main image swap)
@@ -33,17 +33,19 @@ CLAUDE.md
 Planned pages: **index (Home) → SRP (search results) → VDP (vehicle detail).**
 
 ## How it works
-Every page includes, in `<head>`, in this order:
+Every page includes, in `<head>`, in this order (load order matters — ours must win over Bootstrap's Reboot):
 1. Google Fonts — **Sora** (display/headings/price), **Inter** (body/UI), **JetBrains Mono** (eyebrow/data).
-2. Tailwind CDN: `<script src="https://cdn.tailwindcss.com"></script>`
-3. Token config: `<script src="js/tailwind.config.js"></script>`
-4. `<link rel="stylesheet" href="css/tokens.css" />`
+2. Bootstrap 5.3 CDN CSS: `<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />` (no SRI hash)
+3. `<link rel="stylesheet" href="css/tokens.css" />`
+4. `<link rel="stylesheet" href="css/bootstrap-bridge.css" />`
 
-Then Tailwind utilities (`bg-navy`, `text-blue`, `rounded-field`, `font-display`…) and the component/type classes from `tokens.css` are both available.
+At the end of `<body>`: `<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>` before the page's own scripts (needed for offcanvas + tabs).
+
+Then Bootstrap utilities (`d-flex`, `row`/`col-*`, `gap-*`, `align-items-center`…), the **bridge** utilities (`bg-navy`, `text-blue`, `text-white-70`, `rounded-md`, `sz-4`, `pt-section`, `hover-lift`, `zoom-img`…), and the component/type classes from `tokens.css` are all available. See `css/bootstrap-bridge.css` for the full list of custom utilities before adding new CSS.
 
 ## Single source of truth — `css/tokens.css`
 All design decisions live here as CSS variables: colors, type scale, radius, shadows, layout.
-**Change a value once → it updates across every page and `design.html`.** Tailwind reads the same vars via `js/tailwind.config.js`, so utilities stay in sync too.
+**Change a value once → it updates across every page and `design.html`.** `css/bootstrap-bridge.css` re-points Bootstrap's `--bs-*` variables (primary, body, border, links…) at these same tokens, so Bootstrap components stay on-brand too.
 
 ### Token-driven classes (defined in tokens.css)
 - **Typography (role-based):** `.t-display-xl .t-display-l .t-h1 .t-h2 .t-h3 .t-h4 .t-eyebrow .t-lead .t-body .t-body-sm .t-caption .t-label .t-button .t-price .t-data` — each carries the exact font/size(clamp)/line-height/letter-spacing/weight from the type scale.
@@ -61,6 +63,7 @@ All design decisions live here as CSS variables: colors, type scale, radius, sha
 - Fonts: Sora / Inter / JetBrains Mono per the type scale.
 
 ## Conventions
-- New page → copy the `<head>` block from `index.html` so fonts/Tailwind/config/tokens load identically.
-- Reuse `tokens.css` classes before writing new CSS. If a value is reused, add it as a token in `tokens.css`, don't hardcode.
+- New page → copy the `<head>` block from `index.html` so fonts/Bootstrap/tokens/bridge load in the correct order.
+- Reuse `tokens.css` components and `bootstrap-bridge.css` utilities before writing new CSS. If a value is reused, add it as a token in `tokens.css` (or a helper in the bridge), don't hardcode.
+- The tokens.css component classes (`.btn`, `.card`, `.badge`, `.ctrl`, `.tabs/.tab`, `.t-*`) intentionally share names with / override Bootstrap's — they load after Bootstrap so they win. Keep that load order.
 - Images go in `images/`, referenced as `/images/...`. Placeholders use soft token gradients with a `<!-- /images/... -->` note.

@@ -165,31 +165,33 @@
     var name = (v.model + ' ' + v.trim).trim();
     var pos = v.pos ? ' style="object-position:' + v.pos + '"' : '';
     return '' +
-    '<a href="vdp.html" class="card group flex flex-col hover:shadow-lg hover:-translate-y-1 transition">' +
-      '<div class="card__media relative overflow-hidden">' +
-        '<img src="' + v.img + '" alt="' + v.year + ' ' + v.make + ' ' + name + '" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105"' + pos + ' loading="lazy" />' +
-        '<span class="badge badge--' + v.badge.variant + ' absolute top-3 left-3">' + v.badge.label + '</span>' +
-        '<span class="badge badge--neutral absolute top-3 right-3 font-mono">' + v.miles.toLocaleString('en-US') + ' mi</span>' +
+    '<div class="col-12 col-sm-6 col-lg-4">' +
+    '<a href="vdp.html" class="card hover-parent d-flex flex-column h-100 hover-lift">' +
+      '<div class="card__media position-relative overflow-hidden zoom-parent">' +
+        '<img src="' + v.img + '" alt="' + v.year + ' ' + v.make + ' ' + name + '" class="img-fill zoom-img"' + pos + ' loading="lazy" />' +
+        '<span class="badge badge--' + v.badge.variant + ' position-absolute top-0 start-0 m-3">' + v.badge.label + '</span>' +
+        '<span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">' + v.miles.toLocaleString('en-US') + ' mi</span>' +
       '</div>' +
-      '<div class="card__body flex flex-col flex-1">' +
-        '<h3 class="t-h4 group-hover:text-blue transition-colors">' + v.year + ' ' + v.make + ' ' + name + '</h3>' +
-        '<div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>' + v.trans + '</span><span>·</span><span>' + v.drivetrain + '</span><span>·</span><span>' + v.engine + '</span></div>' +
-        '<div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">' +
+      '<div class="card__body d-flex flex-column flex-grow-1">' +
+        '<h3 class="t-h4 hover-title transition">' + v.year + ' ' + v.make + ' ' + name + '</h3>' +
+        '<div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>' + v.trans + '</span><span>·</span><span>' + v.drivetrain + '</span><span>·</span><span>' + v.engine + '</span></div>' +
+        '<div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">' +
           '<div><div class="t-price">' + money(v.price) + '</div></div>' +
-          '<span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>' +
+          '<span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>' +
         '</div>' +
-        '<div class="flex items-center gap-2 mt-3">' +
+        '<div class="d-flex align-items-center gap-2 mt-3">' +
           '<button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">' +
-            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
+            '<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
             '<span data-label>Save</span>' +
           '</button>' +
           '<button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">' +
-            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>' +
+            '<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>' +
             '<span data-label>Send to phone</span>' +
           '</button>' +
         '</div>' +
       '</div>' +
-    '</a>';
+    '</a>' +
+    '</div>';
   }
 
   /* ---- Active filter chips ---- */
@@ -198,7 +200,7 @@
     b.type = 'button';
     b.className = 'badge badge--blue';
     b.style.cursor = 'pointer';
-    b.innerHTML = label + ' <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+    b.innerHTML = label + ' <svg class="sz-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
     b.addEventListener('click', onRemove);
     return b;
   }
@@ -218,7 +220,7 @@
     if (chipsEl.children.length) {
       var clr = document.createElement('button');
       clr.type = 'button';
-      clr.className = 'btn btn--link t-body-sm ml-1';
+      clr.className = 'btn btn--link t-body-sm ms-1';
       clr.textContent = 'Clear all';
       clr.addEventListener('click', clearAll);
       chipsEl.appendChild(clr);
@@ -234,7 +236,7 @@
     var s = getState();
     var list = sortList(INVENTORY.filter(function (v) { return matches(v, s); }), f.sort.value);
     resultsEl.innerHTML = list.map(cardHTML).join('');
-    emptyEl.classList.toggle('hidden', list.length !== 0);
+    emptyEl.classList.toggle('d-none', list.length !== 0);
     countEls.forEach(function (el) { el.textContent = list.length; });
     countInline.forEach(function (el) { el.textContent = list.length; });
     renderChips(s);

@@ -1,0 +1,217 @@
+/* ============================================================
+   DRIVE MAX USA — BOOTSTRAP 5.3 BRIDGE
+   Load order in <head>:
+     1) bootstrap.min.css   (CDN)
+     2) css/tokens.css      (brand tokens + components — single source of truth)
+     3) css/bootstrap-bridge.css  (THIS FILE)
+   Purpose:
+     • Re-point Bootstrap's CSS variables at our brand tokens.
+     • Re-assert base styles Bootstrap's Reboot would otherwise impose.
+     • Provide the handful of utility classes the design needs that
+       Bootstrap doesn't ship (brand colours, white/ink alpha steps,
+       section rhythm, hover-lift / image-zoom, a few sizing helpers).
+   Everything visual still traces back to css/tokens.css.
+   ============================================================ */
+
+/* ---- Map Bootstrap theme variables → brand tokens ---- */
+:root {
+  --bs-primary:            var(--color-blue);
+  --bs-primary-rgb:        43, 85, 165;
+  --bs-secondary:          var(--color-navy);
+  --bs-secondary-rgb:      28, 31, 83;
+  --bs-success:            var(--color-success);
+  --bs-danger:             var(--color-danger);
+  --bs-warning:            var(--color-warning);
+  --bs-info:               var(--color-cyan);
+
+  --bs-body-font-family:   var(--font-sans);
+  --bs-body-font-size:     var(--fs-body);
+  --bs-body-line-height:   var(--lh-body);
+  --bs-body-color:         var(--color-body);
+  --bs-body-color-rgb:     42, 46, 55;
+  --bs-body-bg:            var(--color-base);
+  --bs-emphasis-color:     var(--color-ink);
+
+  --bs-border-color:       var(--color-border);
+  --bs-border-radius:      var(--radius-md);
+  --bs-border-radius-sm:   var(--radius-sm);
+  --bs-border-radius-lg:   var(--radius-lg);
+
+  --bs-link-color:         var(--color-blue);
+  --bs-link-color-rgb:     43, 85, 165;
+  --bs-link-hover-color:   var(--color-navy);
+  --bs-heading-color:      var(--color-ink);
+
+  --bs-font-sans-serif:    var(--font-sans);
+  --bs-font-monospace:     var(--font-mono);
+}
+
+/* ---- Reboot re-assertions (our tokens.css already sets body; keep headings tidy) ---- */
+h1, h2, h3, h4, h5, h6 { margin: 0; }
+p { margin: 0; }
+ul, ol, dl, dd, figure, blockquote { margin: 0; }
+.btn:focus-visible { box-shadow: var(--shadow-focus); }
+
+/* Keep OUR container fixed at 1200px (Bootstrap's .container is responsive).
+   tokens.css defines .container; this just neutralises Bootstrap's gutter var
+   so horizontal padding stays exactly --gutter. */
+.container { --bs-gutter-x: 0; width: 100%; }
+
+/* ============================================================
+   BRAND COLOUR UTILITIES  (mirror the old Tailwind token colours)
+   ============================================================ */
+.text-ink     { color: var(--color-ink) !important; }
+.text-body    { color: var(--color-body) !important; }
+.text-muted   { color: var(--color-muted) !important; }
+.text-faint   { color: var(--color-faint) !important; }
+.text-navy    { color: var(--color-navy) !important; }
+.text-blue    { color: var(--color-blue) !important; }
+.text-cyan    { color: var(--color-cyan) !important; }
+.text-amber   { color: var(--color-amber) !important; }
+.text-success { color: var(--color-success) !important; }
+.text-danger  { color: var(--color-danger) !important; }
+.text-warning { color: var(--color-warning) !important; }
+
+.bg-base      { background-color: var(--color-base) !important; }
+.bg-surface   { background-color: var(--color-surface) !important; }
+.bg-section   { background-color: var(--color-section) !important; }
+.bg-navy      { background-color: var(--color-navy) !important; }
+.bg-blue      { background-color: var(--color-blue) !important; }
+.bg-cyan      { background-color: var(--color-cyan) !important; }
+.bg-amber     { background-color: var(--color-amber) !important; }
+.bg-blue-soft { background-color: var(--color-blue-soft) !important; }
+
+.border-brand { border-color: var(--color-border) !important; }
+
+/* ============================================================
+   WHITE / INK ALPHA UTILITIES  (replace Tailwind's /NN opacity)
+   ============================================================ */
+.text-white-90 { color: rgb(255 255 255 / 0.90) !important; }
+.text-white-85 { color: rgb(255 255 255 / 0.85) !important; }
+.text-white-80 { color: rgb(255 255 255 / 0.80) !important; }
+.text-white-75 { color: rgb(255 255 255 / 0.75) !important; }
+.text-white-70 { color: rgb(255 255 255 / 0.70) !important; }
+.text-white-65 { color: rgb(255 255 255 / 0.65) !important; }
+.text-white-60 { color: rgb(255 255 255 / 0.60) !important; }
+.text-white-55 { color: rgb(255 255 255 / 0.55) !important; }
+.text-white-50 { color: rgb(255 255 255 / 0.50) !important; }
+.text-white-40 { color: rgb(255 255 255 / 0.40) !important; }
+
+.bg-white-04 { background-color: rgb(255 255 255 / 0.04) !important; }
+.bg-white-06 { background-color: rgb(255 255 255 / 0.06) !important; }
+.bg-white-10 { background-color: rgb(255 255 255 / 0.10) !important; }
+.bg-white-15 { background-color: rgb(255 255 255 / 0.15) !important; }
+
+.bg-navy-55 { background-color: rgb(28 31 83 / 0.55) !important; }
+.bg-ink-60  { background-color: rgb(16 15 19 / 0.60) !important; }
+
+.border-white-10 { border-color: rgb(255 255 255 / 0.10) !important; }
+.border-white-15 { border-color: rgb(255 255 255 / 0.15) !important; }
+.border-white-20 { border-color: rgb(255 255 255 / 0.20) !important; }
+
+/* hover helpers for brand text */
+.hover-text-blue:hover  { color: var(--color-blue) !important; }
+.hover-text-white:hover { color: #fff !important; }
+.hover-text-cyan:hover  { color: var(--color-cyan) !important; }
+
+/* ============================================================
+   SECTION RHYTHM  (Bootstrap's p-* tops out at 3rem; we need more)
+   ============================================================ */
+.pt-section { padding-top: 4rem; }        /* 64px  */
+.pb-section { padding-bottom: 4rem; }
+.pb-3xl     { padding-bottom: var(--space-3xl); }  /* 128px */
+@media (min-width: 768px) {
+  .pt-section { padding-top: 6rem; }       /* 96px  */
+  .pb-section { padding-bottom: 6rem; }
+}
+
+/* ============================================================
+   HOVER MOTION  (replaces Tailwind hover:-translate-y / group-hover:scale)
+   ============================================================ */
+.transition { transition: all .3s ease; }
+
+.hover-lift   { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.hover-lift:hover   { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.hover-lift-sm { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.hover-lift-sm:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.hover-border-blue:hover { border-color: color-mix(in srgb, var(--color-blue) 30%, transparent) !important; }
+
+/* image zoom on parent hover: put .zoom-parent on the container, .zoom-img on the <img> */
+.zoom-parent { overflow: hidden; }
+.zoom-img { transition: transform .5s ease; }
+.zoom-parent:hover .zoom-img { transform: scale(1.05); }
+.zoom-img-lg { transition: transform .5s ease; }
+.zoom-parent:hover .zoom-img-lg { transform: scale(1.10); }
+
+/* fade-in overlay on parent hover (Instagram tiles) */
+.hover-reveal { opacity: 0; transition: opacity .3s ease; }
+.zoom-parent:hover .hover-reveal,
+.hover-parent:hover .hover-reveal { opacity: 1; }
+
+/* arrow nudge on parent hover */
+.nudge { transition: transform .3s ease; }
+.hover-parent:hover .nudge,
+a:hover > .nudge, button:hover > .nudge { transform: translateX(4px); }
+
+/* card-title colour shift when the whole card is hovered */
+.hover-parent:hover .hover-title { color: var(--color-blue); }
+
+/* ============================================================
+   SIZING / MISC HELPERS
+   ============================================================ */
+.min-vh-100svh { min-height: 100svh; }
+.object-cover  { object-fit: cover; }
+.object-contain{ object-fit: contain; }
+.bg-cover      { background-size: cover; background-position: center; }
+.bg-fixed      { background-attachment: fixed; }
+
+/* absolute-fill image inside a positioned media box (card photos) */
+.img-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* rounded helpers mapped to token radii (Bootstrap's rounded-* differ) */
+.rounded-xs   { border-radius: var(--radius-xs) !important; }
+.rounded-sm   { border-radius: var(--radius-sm) !important; }
+.rounded-md   { border-radius: var(--radius-md) !important; }
+.rounded-lg   { border-radius: var(--radius-lg) !important; }
+.rounded-full { border-radius: var(--radius-full) !important; }
+
+/* frosted glass (footer contact panel) */
+.frosted { background: rgb(255 255 255 / 0.06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+/* hide scrollbar already defined in tokens.css as .no-scrollbar */
+
+/* ============================================================
+   FIXED SIZE HELPERS  (icons / avatars / round buttons)
+   Bootstrap's .w-* are percentage-based, so square px sizes need these.
+   ============================================================ */
+.sz-3   { width: .75rem;  height: .75rem;  }   /* 12 */
+.sz-35  { width: .875rem; height: .875rem; }   /* 14 */
+.sz-4   { width: 1rem;    height: 1rem;    }   /* 16 */
+.sz-5   { width: 1.25rem; height: 1.25rem; }   /* 20 */
+.sz-6   { width: 1.5rem;  height: 1.5rem;  }   /* 24 */
+.sz-7   { width: 1.75rem; height: 1.75rem; }   /* 28 */
+.sz-9   { width: 2.25rem; height: 2.25rem; }   /* 36 — avatars */
+.sz-10  { width: 2.5rem;  height: 2.5rem;  }   /* 40 — social */
+.sz-11  { width: 2.75rem; height: 2.75rem; }   /* 44 — round arrow buttons */
+
+/* larger gaps (Bootstrap gap utilities stop at gap-5 = 3rem; these don't collide) */
+.gap-6 { gap: 1.5rem !important; }
+.gap-7 { gap: 1.75rem !important; }
+.gap-8 { gap: 2rem !important; }
+
+/* ============================================================
+   HORIZONTAL SNAP CAROUSEL  (Featured inventory / Similar vehicles)
+   ============================================================ */
+.snap-x     { scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+.snap-start  { scroll-snap-align: start; }
+.slide-card { flex: 0 0 auto; width: 82%; }
+@media (min-width: 640px)  { .slide-card { width: 340px; } }
+@media (min-width: 1024px) { .slide-card { width: 384px; } }
+
+/* misc interaction bits */
+.hover-bg-white-15:hover { background-color: rgb(255 255 255 / 0.15) !important; }
+.rbtn:disabled { opacity: .4; pointer-events: none; }          /* carousel arrows */
+.social-ic:hover { background: var(--color-cyan); color: var(--color-navy); border-color: var(--color-cyan); }
+
+/* collapse an element when it has no children (replaces Tailwind empty:hidden) */
+.hide-empty:empty { display: none !important; }

@@ -14,9 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind (CDN, no build) + token-driven config -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind.config.js"></script>
+  <!-- Bootstrap 5.3 (CDN, no build) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 
   <!-- Import map so the Paper Design shader lib resolves React from CDN (no build step) -->
   <script type="importmap">
@@ -27,48 +26,45 @@
   }}
   </script>
 
-  <!-- Design tokens + components (single source of truth) -->
+  <!-- Design tokens + components (single source of truth) THEN Bootstrap bridge -->
   <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/bootstrap-bridge.css" />
 
   <!-- Leaflet (real interactive map, no API key) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-  <!-- Header: transparent over hero, solid colour on scroll -->
   <style>
+    /* header: transparent over hero → solid on scroll */
+    #hdr .container { padding-top: 24px; padding-bottom: 24px; transition: padding-top .3s ease, padding-bottom .3s ease; }
     #hdr.is-scrolled { background: var(--color-base); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-md); }
-    /* solid blue tag-button (header contacts): white text + icons. Uses --color-blue token. */
-    #hdr .hdr-contact { background: var(--color-blue); border-color: var(--color-blue); color: #fff; }
-    #hdr .hdr-contact:hover { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
-    /* on scroll: collapse contact tags to icon-only */
-    #hdr .hdr-contact { transition: width .3s ease, padding .3s ease; }
-    #hdr.is-scrolled .hdr-label { display: none; }
-    #hdr.is-scrolled .hdr-contact { width: 30px; padding-inline: 0; gap: 0; }
-    /* compact the header on scroll: smaller logo, tighter padding + row gap */
-    #hdr .brand img { transition: height .3s ease; }
+    #hdr.is-scrolled .container { padding-top: 12px; padding-bottom: 12px; }
+    #hdr .brand img { height: 64px; transition: height .3s ease; }
+    @media (min-width: 768px) { #hdr .brand img { height: 96px; } }
     #hdr.is-scrolled .brand img { height: 56px; }
     @media (min-width: 768px) { #hdr.is-scrolled .brand img { height: 72px; } }
-    #hdr .container { transition: padding-top .3s ease, padding-bottom .3s ease; }
-    #hdr.is-scrolled .container { padding-top: 12px; padding-bottom: 12px; }
+    /* solid blue tag-button (header contacts): white text + icons. Uses --color-blue token. */
+    #hdr .hdr-contact { background: var(--color-blue); border-color: var(--color-blue); color: #fff; transition: width .3s ease, padding .3s ease; }
+    #hdr .hdr-contact:hover { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
+    /* on scroll: collapse contact tags to icon-only */
+    #hdr.is-scrolled .hdr-label { display: none; }
+    #hdr.is-scrolled .hdr-contact { width: 30px; padding-inline: 0; gap: 0; }
     #hdr .hdr-right { transition: gap .3s ease; }
     #hdr.is-scrolled .hdr-right { gap: 12px; }
-    /* nav links: white over hero, ink on scroll */
-    #hdr .nav-link { color: rgb(255 255 255 / 0.88); transition: color .2s ease; }
+    /* nav links: white over hero, ink on scroll (reset Bootstrap .nav-link padding) */
+    #hdr .nav-link { padding: 0; color: rgb(255 255 255 / 0.88); transition: color .2s ease; }
     #hdr .nav-link:hover { color: #fff; }
     #hdr.is-scrolled .nav-link { color: var(--color-muted); }
     #hdr.is-scrolled .nav-link:hover { color: var(--color-blue); }
-    /* dropdown: show on hover/focus-within (pt bridge keeps it open) */
-    #hdr .has-sub:hover .sub-menu,
-    #hdr .has-sub:focus-within .sub-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    /* inventory dropdown: hover/focus-within (pt bridge keeps it open) */
+    #hdr .sub-menu { visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease, visibility .2s ease; }
+    #hdr .has-sub:hover .sub-menu, #hdr .has-sub:focus-within .sub-menu { opacity: 1; visibility: visible; transform: translateY(0); }
     #hdr .has-sub:hover .caret { transform: rotate(180deg); }
+    #hdr .sub-menu a:hover { background: var(--color-section); color: var(--color-blue); }
     /* burger: white over hero, ink on scroll */
     #hdr .burger { color: rgb(255 255 255 / 0.9); transition: color .2s ease; }
     #hdr.is-scrolled .burger { color: var(--color-ink); }
-    /* mobile drawer: fade overlay + slide-in panel */
-    #mobile-menu { transition: opacity .3s ease, visibility .3s ease; }
-    #mobile-menu.is-open { opacity: 1; visibility: visible; }
-    #mobile-menu .panel { transition: transform .35s cubic-bezier(.22,.7,.2,1); }
-    #mobile-menu.is-open .panel { transform: translateX(0); }
-    @media (prefers-reduced-motion: reduce) { #mobile-menu, #mobile-menu .panel { transition: none; } }
+    /* offcanvas mobile menu link hover */
+    #mobileMenu a.mm-link:hover { background: var(--color-section); }
     /* hero page-load: staircase slide-in from the left */
     @keyframes heroIn { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: translateX(0); } }
     .hero-in { opacity: 0; animation: heroIn .7s cubic-bezier(.22,.7,.2,1) both; }
@@ -76,243 +72,241 @@
   </style>
 </head>
 
-<body class="font-sans text-body bg-base">
+<body class="bg-base">
 
   <!-- ============ HEADER (transparent → colour on scroll) ============ -->
-  <header id="hdr" class="fixed top-0 inset-x-0 z-50 transition-colors duration-300">
-    <div class="container flex items-center justify-between gap-8 py-6">
+  <header id="hdr" class="fixed-top transition">
+    <div class="container d-flex align-items-center justify-content-between gap-8">
       <a href="/" class="brand" aria-label="Drive Max USA — home">
-        <img src="images/hero/drivemax_new_logo.svg" alt="Drive Max USA" class="h-16 md:h-24 w-auto" />
+        <img src="images/hero/drivemax_new_logo.svg" alt="Drive Max USA" class="w-auto" />
       </a>
 
-      <div class="hdr-right flex flex-col items-end gap-8">
+      <div class="hdr-right d-flex flex-column align-items-end gap-8">
         <!-- contact mini-buttons -->
-        <div class="hidden sm:flex flex-wrap items-center justify-end gap-3">
+        <div class="d-none d-sm-flex flex-wrap align-items-center justify-content-end gap-2">
           <a href="tel:+15167657222" class="btn btn--xs hdr-contact">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <svg class="sz-35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             <span class="hdr-label">Call Us: <span class="font-mono">516-765-7222</span></span>
           </a>
           <a href="#" class="btn btn--xs hdr-contact">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <svg class="sz-35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <span class="hdr-label">760 Jericho Tpke, Woodbury, NY 11797</span>
           </a>
           <a href="#" class="btn btn--xs hdr-contact">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <svg class="sz-35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             <span class="hdr-label">Message Us</span>
           </a>
         </div>
 
         <!-- navigation -->
-        <nav class="hidden lg:flex items-center gap-8" aria-label="Primary">
+        <nav class="d-none d-lg-flex align-items-center gap-8" aria-label="Primary">
           <!-- Inventory + submenu -->
-          <div class="has-sub relative">
-            <a href="srp.html" class="nav-link t-body-sm font-medium inline-flex items-center gap-1">
+          <div class="has-sub position-relative">
+            <a href="srp.html" class="nav-link t-body-sm fw-medium d-inline-flex align-items-center gap-1">
               Inventory
-              <svg class="caret w-3 h-3 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <svg class="caret sz-3 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </a>
-            <div class="sub-menu invisible opacity-0 translate-y-1 transition-all duration-200 absolute left-0 top-full pt-4">
-              <div class="min-w-[210px] bg-surface border border-border rounded-md shadow-md py-2">
-                <a href="srp.html" class="block px-4 py-3 t-body-sm text-body hover:bg-section hover:text-blue transition-colors">Pre-Owned</a>
-                <a href="srp.html" class="block px-4 py-3 t-body-sm text-body hover:bg-section hover:text-blue transition-colors">Car Finder</a>
-                <a href="#" class="block px-4 py-3 t-body-sm text-body hover:bg-section hover:text-blue transition-colors">Finance Center</a>
+            <div class="sub-menu position-absolute start-0 top-100 pt-3">
+              <div class="bg-surface border rounded-md shadow py-2" style="min-width:210px">
+                <a href="srp.html" class="d-block px-3 py-2 t-body-sm text-body transition">Pre-Owned</a>
+                <a href="srp.html" class="d-block px-3 py-2 t-body-sm text-body transition">Car Finder</a>
+                <a href="#" class="d-block px-3 py-2 t-body-sm text-body transition">Finance Center</a>
               </div>
             </div>
           </div>
 
-          <a href="#" class="nav-link t-body-sm font-medium">Get Pre-Approved</a>
-          <a href="#" class="nav-link t-body-sm font-medium">Tax ID/ITIN Financing</a>
-          <a href="#" class="nav-link t-body-sm font-medium">Sell Your Car</a>
-          <a href="#" class="nav-link t-body-sm font-medium">We Ship Nationwide</a>
-          <a href="#" class="nav-link t-body-sm font-medium">About Our Dealership</a>
+          <a href="#" class="nav-link t-body-sm fw-medium">Get Pre-Approved</a>
+          <a href="#" class="nav-link t-body-sm fw-medium">Tax ID/ITIN Financing</a>
+          <a href="#" class="nav-link t-body-sm fw-medium">Sell Your Car</a>
+          <a href="#" class="nav-link t-body-sm fw-medium">We Ship Nationwide</a>
+          <a href="#" class="nav-link t-body-sm fw-medium">About Our Dealership</a>
         </nav>
       </div>
 
-      <!-- burger (mobile/tablet only) -->
-      <button type="button" data-menu-open aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"
-              class="burger lg:hidden inline-flex items-center justify-center w-11 h-11 -mr-2">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <!-- burger (mobile/tablet only) → opens Bootstrap offcanvas -->
+      <button type="button" aria-label="Open menu"
+              data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu"
+              class="burger d-lg-none d-inline-flex align-items-center justify-content-center sz-11 border-0 bg-transparent p-0">
+        <svg class="sz-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
     </div>
   </header>
 
-  <!-- ============ MOBILE DRAWER ============ -->
-  <div id="mobile-menu" class="lg:hidden fixed inset-0 z-[60] invisible opacity-0" role="dialog" aria-modal="true" aria-label="Menu">
-    <div data-menu-close class="absolute inset-0 bg-ink/60" style="backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);"></div>
-    <div class="panel absolute top-0 right-0 h-full w-[86%] max-w-[360px] bg-base shadow-lg translate-x-full flex flex-col">
-      <div class="flex items-center justify-between px-6 h-[72px] border-b border-border">
-        <img src="images/hero/drivemax_new_logo.svg" alt="Drive Max USA" class="h-12 w-auto" />
-        <button type="button" data-menu-close aria-label="Close menu" class="inline-flex items-center justify-center w-10 h-10 -mr-2 text-muted hover:text-ink transition-colors">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-        </button>
-      </div>
-      <nav class="flex-1 overflow-y-auto px-3 py-4" aria-label="Mobile">
-        <a href="srp.html" class="block px-3 py-3 t-body font-medium text-ink rounded-md hover:bg-section transition-colors">Inventory</a>
-        <a href="srp.html" class="block px-6 py-2.5 t-body-sm text-muted rounded-md hover:bg-section hover:text-blue transition-colors">Pre-Owned</a>
-        <a href="srp.html" class="block px-6 py-2.5 t-body-sm text-muted rounded-md hover:bg-section hover:text-blue transition-colors">Car Finder</a>
-        <a href="#" class="block px-6 py-2.5 t-body-sm text-muted rounded-md hover:bg-section hover:text-blue transition-colors">Finance Center</a>
-        <a href="#" class="block px-3 py-3 t-body font-medium text-ink rounded-md hover:bg-section transition-colors mt-1">Get Pre-Approved</a>
-        <a href="#" class="block px-3 py-3 t-body font-medium text-ink rounded-md hover:bg-section transition-colors">Tax ID/ITIN Financing</a>
-        <a href="#" class="block px-3 py-3 t-body font-medium text-ink rounded-md hover:bg-section transition-colors">Sell Your Car</a>
-        <a href="#" class="flex items-center gap-2 px-3 py-3 t-body font-medium text-blue rounded-md hover:bg-section transition-colors">
-          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v10H1z"/><path d="M14 7h4l3 3v3h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/></svg>
+  <!-- ============ MOBILE DRAWER (Bootstrap offcanvas) ============ -->
+  <div class="offcanvas offcanvas-end bg-base" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel" style="--bs-offcanvas-width:360px; max-width:86%;">
+    <div class="offcanvas-header border-bottom px-4" style="height:72px">
+      <img src="images/hero/drivemax_new_logo.svg" alt="Drive Max USA" style="height:48px" id="mobileMenuLabel" />
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+    </div>
+    <div class="offcanvas-body p-0 d-flex flex-column">
+      <nav class="flex-grow-1 overflow-auto px-3 py-3" aria-label="Mobile">
+        <a href="srp.html" class="mm-link d-block px-3 py-3 t-body fw-medium text-ink rounded-md transition">Inventory</a>
+        <a href="srp.html" class="mm-link d-block px-4 py-2 t-body-sm text-muted rounded-md transition">Pre-Owned</a>
+        <a href="srp.html" class="mm-link d-block px-4 py-2 t-body-sm text-muted rounded-md transition">Car Finder</a>
+        <a href="#" class="mm-link d-block px-4 py-2 t-body-sm text-muted rounded-md transition">Finance Center</a>
+        <a href="#" class="mm-link d-block px-3 py-3 t-body fw-medium text-ink rounded-md transition mt-1">Get Pre-Approved</a>
+        <a href="#" class="mm-link d-block px-3 py-3 t-body fw-medium text-ink rounded-md transition">Tax ID/ITIN Financing</a>
+        <a href="#" class="mm-link d-block px-3 py-3 t-body fw-medium text-ink rounded-md transition">Sell Your Car</a>
+        <a href="#" class="mm-link d-flex align-items-center gap-2 px-3 py-3 t-body fw-medium text-blue rounded-md transition">
+          <svg class="sz-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v10H1z"/><path d="M14 7h4l3 3v3h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/></svg>
           We Ship Nationwide
         </a>
-        <a href="#" class="block px-3 py-3 t-body font-medium text-ink rounded-md hover:bg-section transition-colors">About Our Dealership</a>
+        <a href="#" class="mm-link d-block px-3 py-3 t-body fw-medium text-ink rounded-md transition">About Our Dealership</a>
       </nav>
-      <div class="px-6 py-6 border-t border-border flex flex-col gap-3">
-        <a href="tel:+15167657222" class="btn btn--secondary btn--block">Call <span class="font-mono ml-1">516-765-7222</span></a>
-        <a href="https://www.google.com/maps/dir/?api=1&destination=760+Jericho+Tpke,+Woodbury,+NY+11797" target="_blank" rel="noopener" class="t-caption text-muted hover:text-blue transition-colors text-center">760 Jericho Tpke, Woodbury, NY 11797</a>
+      <div class="px-4 py-4 border-top d-flex flex-column gap-3">
+        <a href="tel:+15167657222" class="btn btn--secondary btn--block">Call <span class="font-mono ms-1">516-765-7222</span></a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=760+Jericho+Tpke,+Woodbury,+NY+11797" target="_blank" rel="noopener" class="t-caption text-muted hover-text-blue transition text-center">760 Jericho Tpke, Woodbury, NY 11797</a>
       </div>
     </div>
   </div>
 
   <main>
     <!-- ============ HERO (full-screen image) ============ -->
-    <section class="relative flex items-center overflow-hidden min-h-[100svh]">
+    <section class="position-relative d-flex align-items-center overflow-hidden min-vh-100svh">
       <!-- Background: drop images/hero/hero.jpg here. Falls back to a dark gradient if absent. -->
-      <div class="absolute inset-0 -z-10 bg-cover bg-center"
+      <div class="position-absolute top-0 start-0 w-100 h-100 z-n1 bg-cover"
            style="background-image: linear-gradient(180deg, rgba(16,15,19,.78) 0%, rgba(16,15,19,.35) 14%, rgba(16,15,19,0) 32%), linear-gradient(100deg, rgba(16,15,19,.72) 0%, rgba(16,15,19,.40) 45%, rgba(16,15,19,.08) 100%), url('images/hero/hero_bmw_dusk.jpg'), linear-gradient(155deg, #1c1f53, #0c0f24);"></div>
 
-      <div class="container w-full pt-36 pb-16 md:pt-40 md:pb-20">
-        <div class="max-w-[680px]">
-          <div class="hero-in flex flex-wrap items-center gap-x-4 gap-y-2" style="animation-delay:.05s">
+      <div class="container w-100" style="padding-top:9rem; padding-bottom:4rem">
+        <div style="max-width:680px">
+          <div class="hero-in d-flex flex-wrap align-items-center gap-2" style="animation-delay:.05s">
             <span class="t-eyebrow text-cyan">Woodbury, NY · 500+ vehicles in stock</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 t-caption font-semibold text-white">
-              <svg class="w-3.5 h-3.5 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v10H1z"/><path d="M14 7h4l3 3v3h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/></svg>
+            <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-full bg-white-10 border border-white-20 t-caption fw-semibold text-white">
+              <svg class="sz-35 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v10H1z"/><path d="M14 7h4l3 3v3h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/></svg>
               Ships nationwide
             </span>
           </div>
-          <h1 class="hero-in t-display-xl text-white mt-4" style="animation-delay:.15s">Find your next car,<br /><span class="text-cyan">financed your way.</span></h1>
-          <p class="hero-in t-lead text-white/80 mt-6 max-w-[40ch]" style="animation-delay:.28s">Pre-owned &amp; luxury vehicles with financing built around you — not your credit score.</p>
+          <h1 class="hero-in t-display-xl text-white mt-3" style="animation-delay:.15s">Find your next car,<br /><span class="text-cyan">financed your way.</span></h1>
+          <p class="hero-in t-lead text-white-80 mt-4" style="animation-delay:.28s; max-width:40ch">Pre-owned &amp; luxury vehicles with financing built around you — not your credit score.</p>
 
-          <a href="#" style="animation-delay:.42s" class="hero-in group inline-flex items-center gap-4 mt-8 max-w-[600px] px-6 py-4 rounded-md bg-white/10 border border-white/20 backdrop-blur hover:bg-white/15 transition-colors">
-            <span class="t-eyebrow text-ink bg-cyan px-2 py-1 rounded-xs shrink-0">FAST</span>
-            <span class="t-body-sm text-white/90"><strong class="block text-white">Get pre-approved in seconds.</strong>No SSN or DOB required · no effect on your credit score.</span>
-            <svg class="w-5 h-5 text-cyan shrink-0 ml-auto transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <a href="#" style="animation-delay:.42s; max-width:600px; backdrop-filter:blur(6px)" class="hero-in hover-parent d-inline-flex align-items-center gap-3 mt-4 px-4 py-3 rounded-md bg-white-10 border border-white-20 hover-bg-white-15 transition">
+            <span class="t-eyebrow text-ink bg-cyan px-2 py-1 rounded-xs flex-shrink-0">FAST</span>
+            <span class="t-body-sm text-white-90"><strong class="d-block text-white">Get pre-approved in seconds.</strong>No SSN or DOB required · no effect on your credit score.</span>
+            <svg class="sz-5 text-cyan flex-shrink-0 ms-auto nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
 
         <!-- YMM search -->
-        <form style="animation-delay:.56s" class="hero-in grid gap-4 mt-8 p-4 items-end bg-surface border border-border rounded-md shadow-lg max-w-[980px] sm:grid-cols-2 lg:grid-cols-[0.8fr_1fr_1fr_1.3fr_auto]">
-          <div class="field"><label class="t-label" for="year">Year</label>
-            <select id="year" class="ctrl"><option value="">Any year</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option></select></div>
-          <div class="field"><label class="t-label" for="make">Make</label>
-            <select id="make" class="ctrl"><option value="">Any make</option><option>Ford</option><option>Chevrolet</option><option>Jeep</option><option>Toyota</option><option>BMW</option><option>Mercedes-Benz</option></select></div>
-          <div class="field"><label class="t-label" for="model">Model</label>
-            <select id="model" class="ctrl"><option value="">Any model</option></select></div>
-          <div class="field"><label class="t-label" for="kw">Keyword</label>
-            <input id="kw" class="ctrl" placeholder="e.g. F-150, low miles, AWD" /></div>
-          <button type="submit" class="btn btn--primary w-full lg:w-auto">Search 500+ cars</button>
+        <form style="animation-delay:.56s; max-width:980px" class="hero-in row g-3 mt-4 p-3 align-items-end bg-surface border rounded-md shadow">
+          <div class="col-6 col-lg-2"><div class="field"><label class="t-label" for="year">Year</label>
+            <select id="year" class="ctrl"><option value="">Any year</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option></select></div></div>
+          <div class="col-6 col-lg-3"><div class="field"><label class="t-label" for="make">Make</label>
+            <select id="make" class="ctrl"><option value="">Any make</option><option>Ford</option><option>Chevrolet</option><option>Jeep</option><option>Toyota</option><option>BMW</option><option>Mercedes-Benz</option></select></div></div>
+          <div class="col-6 col-lg-2"><div class="field"><label class="t-label" for="model">Model</label>
+            <select id="model" class="ctrl"><option value="">Any model</option></select></div></div>
+          <div class="col-6 col-lg-3"><div class="field"><label class="t-label" for="kw">Keyword</label>
+            <input id="kw" class="ctrl" placeholder="e.g. F-150, low miles, AWD" /></div></div>
+          <div class="col-12 col-lg-2"><button type="submit" class="btn btn--primary btn--block">Search 500+ cars</button></div>
         </form>
       </div>
 
       <!-- scroll cue -->
-      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 font-mono text-[11px] tracking-[2px] text-white/55 hidden md:block">SCROLL ↓</div>
+      <div class="position-absolute start-50 translate-middle-x font-mono d-none d-md-block text-white-55" style="bottom:1.5rem; font-size:11px; letter-spacing:2px">SCROLL ↓</div>
     </section>
 
     <!-- ============ SEARCH TABS ============ -->
-    <section class="pt-12 md:pt-16 pb-3xl">
-      <div class="container" data-tabs data-reveal>
+    <section class="pt-section pb-3xl">
+      <div class="container" data-reveal>
         <!-- tab bar -->
         <div class="tabs" role="tablist" aria-label="Search vehicles by">
-          <button class="tab" role="tab" id="tab-specials" aria-controls="panel-specials" aria-selected="false">Search by Specials</button>
-          <button class="tab" role="tab" id="tab-body" aria-controls="panel-body" aria-selected="true">Search by Body Style</button>
-          <button class="tab" role="tab" id="tab-make" aria-controls="panel-make" aria-selected="false">Search by Make</button>
-          <button class="tab" role="tab" id="tab-keyword" aria-controls="panel-keyword" aria-selected="false">Search by Keyword</button>
+          <button class="tab" role="tab" id="tab-specials" data-bs-toggle="tab" data-bs-target="#panel-specials" aria-controls="panel-specials" aria-selected="false">Search by Specials</button>
+          <button class="tab active" role="tab" id="tab-body" data-bs-toggle="tab" data-bs-target="#panel-body" aria-controls="panel-body" aria-selected="true">Search by Body Style</button>
+          <button class="tab" role="tab" id="tab-make" data-bs-toggle="tab" data-bs-target="#panel-make" aria-controls="panel-make" aria-selected="false">Search by Make</button>
+          <button class="tab" role="tab" id="tab-keyword" data-bs-toggle="tab" data-bs-target="#panel-keyword" aria-controls="panel-keyword" aria-selected="false">Search by Keyword</button>
         </div>
 
-        <div class="pt-12 md:pt-16">
+        <div class="tab-content pt-5">
           <!-- SPECIALS -->
-          <div id="panel-specials" role="tabpanel" aria-labelledby="tab-specials" hidden>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <a href="#" class="card card__body hover:shadow-md hover:-translate-y-1 transition">
+          <div id="panel-specials" role="tabpanel" aria-labelledby="tab-specials" class="tab-pane fade">
+            <div class="row g-4">
+              <div class="col-12 col-sm-6 col-lg-3"><a href="#" class="card card__body d-block h-100 hover-lift-sm transition">
                 <div class="t-eyebrow text-blue">Best value</div>
                 <h3 class="t-h4 mt-2">Payments under $300/mo</h3>
                 <p class="t-caption text-muted mt-2">Browse vehicles that fit a smaller monthly budget.</p>
-              </a>
-              <a href="#" class="card card__body hover:shadow-md hover:-translate-y-1 transition">
+              </a></div>
+              <div class="col-12 col-sm-6 col-lg-3"><a href="#" class="card card__body d-block h-100 hover-lift-sm transition">
                 <div class="t-eyebrow text-blue">Low upfront</div>
                 <h3 class="t-h4 mt-2">$0 Down available</h3>
                 <p class="t-caption text-muted mt-2">Qualifying buyers can drive home with nothing down.</p>
-              </a>
-              <a href="#" class="card card__body hover:shadow-md hover:-translate-y-1 transition">
+              </a></div>
+              <div class="col-12 col-sm-6 col-lg-3"><a href="#" class="card card__body d-block h-100 hover-lift-sm transition">
                 <div class="t-eyebrow text-blue">Certified</div>
                 <h3 class="t-h4 mt-2">Certified Pre-Owned deals</h3>
                 <p class="t-caption text-muted mt-2">Inspected, reconditioned and warranty-backed.</p>
-              </a>
-              <a href="#" class="card card__body hover:shadow-md hover:-translate-y-1 transition">
+              </a></div>
+              <div class="col-12 col-sm-6 col-lg-3"><a href="#" class="card card__body d-block h-100 hover-lift-sm transition">
                 <div class="t-eyebrow text-blue">This month</div>
                 <h3 class="t-h4 mt-2">Manager's specials</h3>
                 <p class="t-caption text-muted mt-2">Hand-picked price drops, updated weekly.</p>
-              </a>
+              </a></div>
             </div>
           </div>
 
           <!-- BODY STYLE (default) -->
-          <div id="panel-body" role="tabpanel" aria-labelledby="tab-body">
-            <div class="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-              <a href="#" class="group flex flex-col items-center text-center p-5 bg-surface border border-border rounded-md hover:-translate-y-1 hover:shadow-md hover:border-blue/30 transition">
-                <img src="images/vehicles/sport_convertible.png" alt="Sport / Convertible" class="w-full aspect-[16/9] object-contain mb-4" loading="lazy" />
+          <div id="panel-body" role="tabpanel" aria-labelledby="tab-body" class="tab-pane fade show active">
+            <div class="row g-4">
+              <div class="col-6 col-sm-4 col-lg-2"><a href="#" class="d-flex flex-column align-items-center text-center p-4 h-100 bg-surface border rounded-md hover-lift-sm hover-border-blue transition">
+                <img src="images/vehicles/sport_convertible.png" alt="Sport / Convertible" class="w-100 object-fit-contain mb-3" style="aspect-ratio:16/9" loading="lazy" />
                 <span class="t-h4 text-ink">Sport / Convertible</span>
                 <span class="t-caption text-muted mt-2">Style, performance, image, driving enjoyment</span>
-              </a>
-              <a href="#" class="group flex flex-col items-center text-center p-5 bg-surface border border-border rounded-md hover:-translate-y-1 hover:shadow-md hover:border-blue/30 transition">
-                <img src="images/vehicles/coupe.png" alt="Coupe" class="w-full aspect-[16/9] object-contain mb-4" loading="lazy" />
+              </a></div>
+              <div class="col-6 col-sm-4 col-lg-2"><a href="#" class="d-flex flex-column align-items-center text-center p-4 h-100 bg-surface border rounded-md hover-lift-sm hover-border-blue transition">
+                <img src="images/vehicles/coupe.png" alt="Coupe" class="w-100 object-fit-contain mb-3" style="aspect-ratio:16/9" loading="lazy" />
                 <span class="t-h4 text-ink">Coupe</span>
                 <span class="t-caption text-muted mt-2">2-door style, infrequent rear passengers</span>
-              </a>
-              <a href="#" class="group flex flex-col items-center text-center p-5 bg-surface border border-border rounded-md hover:-translate-y-1 hover:shadow-md hover:border-blue/30 transition">
-                <img src="images/vehicles/sedan.png" alt="Sedan" class="w-full aspect-[16/9] object-contain mb-4" loading="lazy" />
+              </a></div>
+              <div class="col-6 col-sm-4 col-lg-2"><a href="#" class="d-flex flex-column align-items-center text-center p-4 h-100 bg-surface border rounded-md hover-lift-sm hover-border-blue transition">
+                <img src="images/vehicles/sedan.png" alt="Sedan" class="w-100 object-fit-contain mb-3" style="aspect-ratio:16/9" loading="lazy" />
                 <span class="t-h4 text-ink">Sedan</span>
                 <span class="t-caption text-muted mt-2">4-door style, room for passengers</span>
-              </a>
-              <a href="#" class="group flex flex-col items-center text-center p-5 bg-surface border border-border rounded-md hover:-translate-y-1 hover:shadow-md hover:border-blue/30 transition">
-                <img src="images/vehicles/crossover.png" alt="Crossover" class="w-full aspect-[16/9] object-contain mb-4" loading="lazy" />
+              </a></div>
+              <div class="col-6 col-sm-4 col-lg-2"><a href="#" class="d-flex flex-column align-items-center text-center p-4 h-100 bg-surface border rounded-md hover-lift-sm hover-border-blue transition">
+                <img src="images/vehicles/crossover.png" alt="Crossover" class="w-100 object-fit-contain mb-3" style="aspect-ratio:16/9" loading="lazy" />
                 <span class="t-h4 text-ink">Crossover</span>
                 <span class="t-caption text-muted mt-2">Style, performance, image, driving enjoyment</span>
-              </a>
-              <a href="#" class="group flex flex-col items-center text-center p-5 bg-surface border border-border rounded-md hover:-translate-y-1 hover:shadow-md hover:border-blue/30 transition">
-                <img src="images/vehicles/suv.png" alt="SUV" class="w-full aspect-[16/9] object-contain mb-4" loading="lazy" />
+              </a></div>
+              <div class="col-6 col-sm-4 col-lg-2"><a href="#" class="d-flex flex-column align-items-center text-center p-4 h-100 bg-surface border rounded-md hover-lift-sm hover-border-blue transition">
+                <img src="images/vehicles/suv.png" alt="SUV" class="w-100 object-fit-contain mb-3" style="aspect-ratio:16/9" loading="lazy" />
                 <span class="t-h4 text-ink">SUV</span>
                 <span class="t-caption text-muted mt-2">Style, performance, image, driving enjoyment</span>
-              </a>
-              <a href="#" class="group flex flex-col items-center text-center p-5 bg-surface border border-border rounded-md hover:-translate-y-1 hover:shadow-md hover:border-blue/30 transition">
-                <img src="images/vehicles/pickup_truck.png" alt="Pickup truck" class="w-full aspect-[16/9] object-contain mb-4" loading="lazy" />
+              </a></div>
+              <div class="col-6 col-sm-4 col-lg-2"><a href="#" class="d-flex flex-column align-items-center text-center p-4 h-100 bg-surface border rounded-md hover-lift-sm hover-border-blue transition">
+                <img src="images/vehicles/pickup_truck.png" alt="Pickup truck" class="w-100 object-fit-contain mb-3" style="aspect-ratio:16/9" loading="lazy" />
                 <span class="t-h4 text-ink">Pickup truck</span>
                 <span class="t-caption text-muted mt-2">To haul / tow large items</span>
-              </a>
+              </a></div>
             </div>
           </div>
 
           <!-- MAKE -->
-          <div id="panel-make" role="tabpanel" aria-labelledby="tab-make" hidden>
-            <div class="flex flex-wrap justify-center gap-3">
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Ford</span><span class="t-data text-faint">46</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Toyota</span><span class="t-data text-faint">24</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Honda</span><span class="t-data text-faint">19</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Chevrolet</span><span class="t-data text-faint">17</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Jeep</span><span class="t-data text-faint">17</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">BMW</span><span class="t-data text-faint">14</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Mercedes-Benz</span><span class="t-data text-faint">12</span></a>
-              <a href="#" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-body">Lexus</span><span class="t-data text-faint">9</span></a>
-              <a href="srp.html" class="inline-flex items-center gap-2 px-4 py-3 bg-surface border border-border rounded-full hover:border-blue/40 transition-colors"><span class="t-body-sm font-medium text-blue">View all makes →</span></a>
+          <div id="panel-make" role="tabpanel" aria-labelledby="tab-make" class="tab-pane fade">
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Ford</span><span class="t-data text-faint">46</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Toyota</span><span class="t-data text-faint">24</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Honda</span><span class="t-data text-faint">19</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Chevrolet</span><span class="t-data text-faint">17</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Jeep</span><span class="t-data text-faint">17</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">BMW</span><span class="t-data text-faint">14</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Mercedes-Benz</span><span class="t-data text-faint">12</span></a>
+              <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-body">Lexus</span><span class="t-data text-faint">9</span></a>
+              <a href="srp.html" class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-surface border rounded-full hover-border-blue transition"><span class="t-body-sm fw-medium text-blue">View all makes →</span></a>
             </div>
           </div>
 
           <!-- KEYWORD -->
-          <div id="panel-keyword" role="tabpanel" aria-labelledby="tab-keyword" hidden>
-            <div class="max-w-[640px] mx-auto">
-              <form class="flex flex-col sm:flex-row gap-3">
+          <div id="panel-keyword" role="tabpanel" aria-labelledby="tab-keyword" class="tab-pane fade">
+            <div class="mx-auto" style="max-width:640px">
+              <form class="d-flex flex-column flex-sm-row gap-2">
                 <input class="ctrl" placeholder="Search make, model or keyword — e.g. F-150, AWD, low miles" aria-label="Keyword" />
                 <button type="submit" class="btn btn--secondary">Search</button>
               </form>
-              <div class="flex flex-wrap justify-center gap-2 mt-5">
-                <span class="t-caption text-faint mr-1">Popular:</span>
-                <a href="#" class="t-body-sm text-blue hover:underline">F-150</a>
-                <a href="#" class="t-body-sm text-blue hover:underline">AWD</a>
-                <a href="#" class="t-body-sm text-blue hover:underline">Low miles</a>
-                <a href="#" class="t-body-sm text-blue hover:underline">Third row</a>
-                <a href="#" class="t-body-sm text-blue hover:underline">Under $20k</a>
+              <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+                <span class="t-caption text-faint me-1">Popular:</span>
+                <a href="#" class="t-body-sm text-blue">F-150</a>
+                <a href="#" class="t-body-sm text-blue">AWD</a>
+                <a href="#" class="t-body-sm text-blue">Low miles</a>
+                <a href="#" class="t-body-sm text-blue">Third row</a>
+                <a href="#" class="t-body-sm text-blue">Under $20k</a>
               </div>
             </div>
           </div>
@@ -321,7 +315,7 @@
     </section>
 
     <!-- ============ WE BUY CARS ============ -->
-    <section class="text-white pt-16 md:pt-24 pb-3xl"
+    <section class="text-white pt-section pb-3xl"
              style="background:
                radial-gradient(55% 45% at 74% 16%, color-mix(in srgb, var(--color-cyan) 60%, #fff), transparent 60%),
                radial-gradient(85% 75% at 80% 22%, var(--color-cyan), transparent 62%),
@@ -330,72 +324,72 @@
                linear-gradient(150deg, var(--color-blue), var(--color-navy));">
       <div class="container">
         <!-- intro: text slides in from the left, staggered (staircase) -->
-        <div class="max-w-[640px]">
+        <div style="max-width:640px">
           <div class="t-eyebrow text-cyan" data-reveal="left">Sell or trade — in minutes</div>
           <h2 class="t-display-l text-white mt-3" data-reveal="left" data-reveal-delay="0.1">We Buy <span class="text-cyan">Cars!</span></h2>
-          <p class="t-lead text-white/70 mt-6" data-reveal="left" data-reveal-delay="0.2">No matter the make, model or miles — get a real offer in minutes, then walk away with a check or put it toward your next ride.</p>
+          <p class="t-lead text-white-70 mt-4" data-reveal="left" data-reveal-delay="0.2">No matter the make, model or miles — get a real offer in minutes, then walk away with a check or put it toward your next ride.</p>
         </div>
 
         <!-- steps: boxes slide up from the bottom, staggered (staircase) -->
-        <ol class="list-none p-0 m-0 mt-12 md:mt-16 grid gap-8 md:grid-cols-3">
-          <li data-reveal class="group">
-            <div class="relative">
-              <div class="aspect-[4/3] rounded-md overflow-hidden bg-navy transition duration-300 group-hover:shadow-lg group-hover:-translate-y-1">
-                <img src="images/steps/step1.jpg" alt="Customer photographing their car to start an offer" class="w-full h-full object-cover brightness-105 saturate-110 transition duration-300 group-hover:brightness-110 group-hover:scale-105" loading="lazy" />
+        <ol class="list-unstyled p-0 m-0 mt-5 row g-4">
+          <li class="col-md-4" data-reveal>
+            <div class="position-relative">
+              <div class="zoom-parent rounded-md overflow-hidden bg-navy hover-lift" style="aspect-ratio:4/3">
+                <img src="images/steps/step1.jpg" alt="Customer photographing their car to start an offer" class="w-100 h-100 object-fit-cover zoom-img" style="filter:brightness(1.05) saturate(1.1)" loading="lazy" />
               </div>
-              <span class="absolute top-4 left-4 inline-flex items-center justify-center w-11 h-11 rounded-full bg-navy text-cyan font-mono font-medium shadow-md">01</span>
+              <span class="position-absolute top-0 start-0 m-3 d-inline-flex align-items-center justify-content-center sz-11 rounded-full bg-navy text-cyan font-mono fw-medium shadow">01</span>
             </div>
-            <h3 class="t-h3 text-white mt-6">Tell us about it</h3>
-            <p class="t-body text-white/65 mt-2">Share your VIN or plate and a few quick details — takes about a minute.</p>
+            <h3 class="t-h3 text-white mt-4">Tell us about it</h3>
+            <p class="t-body text-white-65 mt-2">Share your VIN or plate and a few quick details — takes about a minute.</p>
           </li>
-          <li data-reveal data-reveal-delay="0.12" class="group">
-            <div class="relative">
-              <div class="aspect-[4/3] rounded-md overflow-hidden bg-navy transition duration-300 group-hover:shadow-lg group-hover:-translate-y-1">
-                <img src="images/steps/step2.jpg" alt="Associate showing a customer a firm offer on a tablet" class="w-full h-full object-cover brightness-105 saturate-110 transition duration-300 group-hover:brightness-110 group-hover:scale-105" loading="lazy" />
+          <li class="col-md-4" data-reveal data-reveal-delay="0.12">
+            <div class="position-relative">
+              <div class="zoom-parent rounded-md overflow-hidden bg-navy hover-lift" style="aspect-ratio:4/3">
+                <img src="images/steps/step2.jpg" alt="Associate showing a customer a firm offer on a tablet" class="w-100 h-100 object-fit-cover zoom-img" style="filter:brightness(1.05) saturate(1.1)" loading="lazy" />
               </div>
-              <span class="absolute top-4 left-4 inline-flex items-center justify-center w-11 h-11 rounded-full bg-navy text-cyan font-mono font-medium shadow-md">02</span>
+              <span class="position-absolute top-0 start-0 m-3 d-inline-flex align-items-center justify-content-center sz-11 rounded-full bg-navy text-cyan font-mono fw-medium shadow">02</span>
             </div>
-            <h3 class="t-h3 text-white mt-6">Get a real offer</h3>
-            <p class="t-body text-white/65 mt-2">We price it against live market data and hand you a firm number — fast, no haggling.</p>
+            <h3 class="t-h3 text-white mt-4">Get a real offer</h3>
+            <p class="t-body text-white-65 mt-2">We price it against live market data and hand you a firm number — fast, no haggling.</p>
           </li>
-          <li data-reveal data-reveal-delay="0.24" class="group">
-            <div class="relative">
-              <div class="aspect-[4/3] rounded-md overflow-hidden bg-navy transition duration-300 group-hover:shadow-lg group-hover:-translate-y-1">
-                <img src="images/steps/step3.jpg" alt="Handshake and car keys over a signed sale document" class="w-full h-full object-cover brightness-105 saturate-110 transition duration-300 group-hover:brightness-110 group-hover:scale-105" loading="lazy" />
+          <li class="col-md-4" data-reveal data-reveal-delay="0.24">
+            <div class="position-relative">
+              <div class="zoom-parent rounded-md overflow-hidden bg-navy hover-lift" style="aspect-ratio:4/3">
+                <img src="images/steps/step3.jpg" alt="Handshake and car keys over a signed sale document" class="w-100 h-100 object-fit-cover zoom-img" style="filter:brightness(1.05) saturate(1.1)" loading="lazy" />
               </div>
-              <span class="absolute top-4 left-4 inline-flex items-center justify-center w-11 h-11 rounded-full bg-navy text-cyan font-mono font-medium shadow-md">03</span>
+              <span class="position-absolute top-0 start-0 m-3 d-inline-flex align-items-center justify-content-center sz-11 rounded-full bg-navy text-cyan font-mono fw-medium shadow">03</span>
             </div>
-            <h3 class="t-h3 text-white mt-6">Get paid your way</h3>
-            <p class="t-body text-white/65 mt-2">Quick inspection, then drive off with a check in hand or roll it into your next car.</p>
+            <h3 class="t-h3 text-white mt-4">Get paid your way</h3>
+            <p class="t-body text-white-65 mt-2">Quick inspection, then drive off with a check in hand or roll it into your next car.</p>
           </li>
         </ol>
 
         <!-- CTA -->
-        <div class="mt-12 md:mt-16 flex flex-wrap items-center gap-6" data-reveal data-reveal-delay="0.1">
+        <div class="mt-5 d-flex flex-wrap align-items-center gap-3" data-reveal data-reveal-delay="0.1">
           <a href="#" class="btn btn--primary btn--lg">Get my offer</a>
-          <span class="t-caption text-white/50">Free &amp; no obligation · about 2 minutes</span>
+          <span class="t-caption text-white-50">Free &amp; no obligation · about 2 minutes</span>
         </div>
       </div>
     </section>
 
     <!-- ============ FEATURED INVENTORY (full-bleed carousel) ============ -->
-    <section class="bg-section pt-16 md:pt-24 pb-3xl overflow-hidden" data-carousel>
+    <section class="bg-section pt-section pb-3xl overflow-hidden" data-carousel>
       <div class="container">
         <!-- heading row -->
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-[640px]">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-4">
+          <div style="max-width:640px">
             <div class="t-eyebrow text-blue" data-reveal>Just arrived</div>
             <h2 class="t-display-l mt-3" data-reveal data-reveal-delay="0.1">Featured inventory</h2>
             <p class="t-lead text-muted mt-4" data-reveal data-reveal-delay="0.2">Hand-picked from 500+ in stock — every one inspected, reconditioned and ready to finance your way.</p>
           </div>
-          <div class="flex items-center gap-3 shrink-0" data-reveal data-reveal-delay="0.3">
+          <div class="d-flex align-items-center gap-3 flex-shrink-0" data-reveal data-reveal-delay="0.3">
             <a href="srp.html" class="btn btn--secondary">View all inventory</a>
-            <div class="flex gap-2">
-              <button type="button" data-carousel-prev aria-label="Previous vehicles" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-body transition hover:border-blue/40 hover:text-blue disabled:opacity-40 disabled:pointer-events-none">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <div class="d-flex gap-2">
+              <button type="button" data-carousel-prev aria-label="Previous vehicles" class="rbtn d-inline-flex align-items-center justify-content-center sz-11 rounded-full bg-surface border text-body transition hover-border-blue">
+                <svg class="sz-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <button type="button" data-carousel-next aria-label="Next vehicles" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-body transition hover:border-blue/40 hover:text-blue disabled:opacity-40 disabled:pointer-events-none">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <button type="button" data-carousel-next aria-label="Next vehicles" class="rbtn d-inline-flex align-items-center justify-content-center sz-11 rounded-full bg-surface border text-body transition hover-border-blue">
+                <svg class="sz-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
             </div>
           </div>
@@ -403,31 +397,31 @@
       </div>
 
       <!-- full-bleed scroll track: aligned to container, cards bleed past the right edge -->
-      <div class="mt-12 md:mt-16" data-reveal>
-        <div data-carousel-track class="no-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pt-3 pb-10"
+      <div class="mt-5" data-reveal>
+        <div data-carousel-track class="no-scrollbar d-flex gap-4 overflow-x-auto snap-x pt-2 pb-5"
              style="padding-inline: var(--gutter); scroll-padding-left: var(--gutter);">
 
           <!-- 1 · BMW X5 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/x5/x5-01.jpg" alt="2018 BMW X5 xDrive50i" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--blue absolute top-3 left-3">Luxury</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">76,412 mi</span>
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/x5/x5-01.jpg" alt="2018 BMW X5 xDrive50i" class="img-fill zoom-img" loading="lazy" />
+              <span class="badge badge--blue position-absolute top-0 start-0 m-3">Luxury</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">76,412 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2018 BMW X5 xDrive50i</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Twin-Turbo V8</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2018 BMW X5 xDrive50i</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Twin-Turbo V8</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$22,998</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
@@ -435,269 +429,242 @@
           </a>
 
           <!-- 2 · Ford Explorer -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/explorer.jpg" alt="2022 Ford Explorer XLT 4WD" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--success absolute top-3 left-3">Certified</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">28,410 mi</span>
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/explorer.jpg" alt="2022 Ford Explorer XLT 4WD" class="img-fill zoom-img" loading="lazy" />
+              <span class="badge badge--success position-absolute top-0 start-0 m-3">Certified</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">28,410 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2022 Ford Explorer XLT 4WD</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>4WD</span><span>·</span><span>V6</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2022 Ford Explorer XLT 4WD</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>4WD</span><span>·</span><span>V6</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$31,995</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 2 · Toyota Camry -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/camry.jpg" alt="2023 Toyota Camry SE" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--warning absolute top-3 left-3">Price drop</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">19,802 mi</span>
+          <!-- 3 · Toyota Camry -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/camry.jpg" alt="2023 Toyota Camry SE" class="img-fill zoom-img" loading="lazy" />
+              <span class="badge badge--warning position-absolute top-0 start-0 m-3">Price drop</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">19,802 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2023 Toyota Camry SE</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>FWD</span><span>·</span><span>4-Cyl</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2023 Toyota Camry SE</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>FWD</span><span>·</span><span>4-Cyl</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$26,480</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 3 · Mercedes-Benz C 300 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/c300.jpg" alt="2021 Mercedes-Benz C 300 4MATIC" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--blue absolute top-3 left-3">Luxury</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">34,150 mi</span>
+          <!-- 4 · Mercedes-Benz C 300 -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/c300.jpg" alt="2021 Mercedes-Benz C 300 4MATIC" class="img-fill zoom-img" loading="lazy" />
+              <span class="badge badge--blue position-absolute top-0 start-0 m-3">Luxury</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">34,150 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2021 Mercedes-Benz C 300 4MATIC</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Turbo I4</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2021 Mercedes-Benz C 300 4MATIC</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Turbo I4</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$33,750</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 4 · Volvo XC60 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/volvo-xc60.jpg" alt="2021 Volvo XC60 Momentum" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" style="object-position:center 68%" loading="lazy" />
-              <span class="badge badge--success absolute top-3 left-3">Certified</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">31,240 mi</span>
+          <!-- 5 · Volvo XC60 -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/volvo-xc60.jpg" alt="2021 Volvo XC60 Momentum" class="img-fill zoom-img" style="object-position:center 68%" loading="lazy" />
+              <span class="badge badge--success position-absolute top-0 start-0 m-3">Certified</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">31,240 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2021 Volvo XC60 Momentum</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Turbo I4</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2021 Volvo XC60 Momentum</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Turbo I4</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$29,900</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 5 · BMW M3 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/bmw-m3.jpg" alt="2020 BMW M3 Sedan" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" style="object-position:center 70%" loading="lazy" />
-              <span class="badge badge--blue absolute top-3 left-3">Performance</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">27,500 mi</span>
+          <!-- 6 · BMW M3 -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/bmw-m3.jpg" alt="2020 BMW M3 Sedan" class="img-fill zoom-img" style="object-position:center 70%" loading="lazy" />
+              <span class="badge badge--blue position-absolute top-0 start-0 m-3">Performance</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">27,500 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2020 BMW M3 Sedan</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>RWD</span><span>·</span><span>Twin-Turbo I6</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2020 BMW M3 Sedan</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>RWD</span><span>·</span><span>Twin-Turbo I6</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$44,800</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 6 · Ford F-250 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/ford-f250.jpg" alt="2022 Ford F-250 Super Duty XLT" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" style="object-position:center 70%" loading="lazy" />
-              <span class="badge badge--neutral absolute top-3 left-3">4x4</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">22,980 mi</span>
+          <!-- 7 · Ford F-250 -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/ford-f250.jpg" alt="2022 Ford F-250 Super Duty XLT" class="img-fill zoom-img" style="object-position:center 70%" loading="lazy" />
+              <span class="badge badge--neutral position-absolute top-0 start-0 m-3">4x4</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">22,980 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2022 Ford F-250 Super Duty XLT</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>4WD</span><span>·</span><span>V8</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2022 Ford F-250 Super Duty XLT</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>4WD</span><span>·</span><span>V8</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$48,250</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 7 · Maserati GranTurismo -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/blue-coupe.jpg" alt="2023 Maserati GranTurismo" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" style="object-position:center 66%" loading="lazy" />
-              <span class="badge badge--blue absolute top-3 left-3">Luxury</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">8,120 mi</span>
+          <!-- 8 · Maserati GranTurismo -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/blue-coupe.jpg" alt="2023 Maserati GranTurismo" class="img-fill zoom-img" style="object-position:center 66%" loading="lazy" />
+              <span class="badge badge--blue position-absolute top-0 start-0 m-3">Luxury</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">8,120 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2023 Maserati GranTurismo</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>V6 Twin-Turbo</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2023 Maserati GranTurismo</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>V6 Twin-Turbo</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$89,500</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 8 · Jeep Grand Cherokee -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/grand-cherokee.jpg" alt="2021 Jeep Grand Cherokee Laredo" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--success absolute top-3 left-3">Certified</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">36,700 mi</span>
+          <!-- 9 · Jeep Grand Cherokee -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/grand-cherokee.jpg" alt="2021 Jeep Grand Cherokee Laredo" class="img-fill zoom-img" loading="lazy" />
+              <span class="badge badge--success position-absolute top-0 start-0 m-3">Certified</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">36,700 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2021 Jeep Grand Cherokee Laredo</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>4WD</span><span>·</span><span>V6</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2021 Jeep Grand Cherokee Laredo</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>4WD</span><span>·</span><span>V6</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$30,640</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
             </div>
           </a>
 
-          <!-- 9 · Lexus ES 350 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/lexus-es.jpg" alt="2022 Lexus ES 350" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--blue absolute top-3 left-3">Luxury</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">24,300 mi</span>
+          <!-- 10 · Lexus ES 350 -->
+          <a href="vdp.html" data-card class="card hover-parent slide-card snap-start d-flex flex-column hover-lift">
+            <div class="card__media position-relative overflow-hidden zoom-parent">
+              <img src="images/vehicles/photos/lexus-es.jpg" alt="2022 Lexus ES 350" class="img-fill zoom-img" loading="lazy" />
+              <span class="badge badge--blue position-absolute top-0 start-0 m-3">Luxury</span>
+              <span class="badge badge--neutral position-absolute top-0 end-0 m-3 font-mono">24,300 mi</span>
             </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2022 Lexus ES 350</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>FWD</span><span>·</span><span>V6</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
+            <div class="card__body d-flex flex-column flex-grow-1">
+              <h3 class="t-h4 hover-title transition">2022 Lexus ES 350</h3>
+              <div class="d-flex flex-wrap gap-2 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>FWD</span><span>·</span><span>V6</span></div>
+              <div class="d-flex align-items-end justify-content-between gap-3 mt-auto pt-4 border-top">
                 <div><div class="t-price">$35,900</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                <span class="t-button text-blue d-inline-flex align-items-center gap-1">View<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="d-flex align-items-center gap-2 mt-3">
                 <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                   <span data-label>Save</span>
                 </button>
                 <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-                  <span data-label>Send to phone</span>
-                </button>
-              </div>
-            </div>
-          </a>
-
-          <!-- 10 · Audi Q5 -->
-          <a href="vdp.html" data-card class="card group shrink-0 snap-start w-[82%] sm:w-[340px] lg:w-[384px] flex flex-col hover:shadow-lg hover:-translate-y-1 transition">
-            <div class="card__media relative overflow-hidden">
-              <img src="images/vehicles/photos/audi-q5.jpg" alt="2022 Audi Q5 Premium" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-              <span class="badge badge--success absolute top-3 left-3">Certified</span>
-              <span class="badge badge--neutral absolute top-3 right-3 font-mono">26,150 mi</span>
-            </div>
-            <div class="card__body flex flex-col flex-1">
-              <h3 class="t-h4 group-hover:text-blue transition-colors">2022 Audi Q5 Premium</h3>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 t-caption text-muted"><span>Automatic</span><span>·</span><span>AWD</span><span>·</span><span>Turbo I4</span></div>
-              <div class="flex items-end justify-between gap-3 mt-auto pt-5 border-t border-border">
-                <div><div class="t-price">$37,400</div></div>
-                <span class="t-button text-blue inline-flex items-center gap-1">View<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-              </div>
-              <div class="flex items-center gap-2 mt-3">
-                <button type="button" data-card-action="save" aria-pressed="false" aria-label="Save this vehicle" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-                  <span data-label>Save</span>
-                </button>
-                <button type="button" data-card-action="send" aria-label="Send to phone" class="btn btn--outline btn--sm">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                  <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
                   <span data-label>Send to phone</span>
                 </button>
               </div>
@@ -708,26 +675,26 @@
       </div>
     </section>
 
-    <!-- ============ DEALERSHIP (full-width visual break — text right) ============ -->
-    <section class="relative isolate overflow-hidden text-white">
+    <!-- ============ DEALERSHIP (full-width visual break — text centred) ============ -->
+    <section class="position-relative overflow-hidden text-white">
       <!-- full-bleed background image with fixed-attachment parallax -->
-      <div class="absolute inset-0 -z-10 bg-cover bg-center bg-fixed" role="img" aria-label="Car lot at dusk filled with rows of vehicles"
+      <div class="position-absolute top-0 start-0 w-100 h-100 z-n1 bg-cover bg-fixed" role="img" aria-label="Car lot at dusk filled with rows of vehicles"
            style="background-image: url('images/finance/lot-night.jpg');"></div>
       <!-- dark scrim so centered white text stays legible -->
-      <div class="absolute inset-0 -z-10" style="background: linear-gradient(rgb(16 15 19 / 0.42), rgb(28 31 83 / 0.58));"></div>
+      <div class="position-absolute top-0 start-0 w-100 h-100 z-n1" style="background: linear-gradient(rgb(16 15 19 / 0.42), rgb(28 31 83 / 0.58));"></div>
 
       <div class="container">
-        <div class="flex flex-col items-center justify-center text-center min-h-[440px] md:min-h-[580px] py-20">
-          <h2 class="t-display-l text-white max-w-[20ch]" style="line-height:1.22" data-reveal>
+        <div class="d-flex flex-column align-items-center justify-content-center text-center py-5" style="min-height:440px">
+          <h2 class="t-display-l text-white" style="line-height:1.22; max-width:20ch" data-reveal>
             <span class="text-cyan">Pick My Payment.</span><br />Find My Car in Seconds.
           </h2>
-          <a href="#" class="btn btn--primary btn--lg mt-8" data-reveal data-reveal-delay="0.12">Explore Inventory</a>
+          <a href="#" class="btn btn--primary btn--lg mt-4" data-reveal data-reveal-delay="0.12">Explore Inventory</a>
         </div>
       </div>
     </section>
 
     <!-- ============ EXPERIENCE — A Simpler Way to Buy (dark luxury, 4 cards) ============ -->
-    <section class="text-white pt-16 md:pt-24 pb-3xl"
+    <section class="text-white pt-section pb-3xl"
              style="background:
                radial-gradient(52% 44% at 80% 82%, color-mix(in srgb, var(--color-blue) 60%, #000), transparent 60%),
                radial-gradient(88% 80% at 86% 78%, color-mix(in srgb, var(--color-navy) 85%, #000), transparent 62%),
@@ -736,294 +703,323 @@
                linear-gradient(300deg, var(--color-blue), var(--color-navy));">
       <div class="container">
         <!-- intro -->
-        <div class="max-w-[620px]">
+        <div style="max-width:620px">
           <div class="t-eyebrow text-cyan" data-reveal>Experience</div>
           <h2 class="t-display-l text-white mt-3" data-reveal data-reveal-delay="0.1">A Simpler Way to Buy</h2>
-          <p class="t-lead text-white/65 mt-4" data-reveal data-reveal-delay="0.2">Every step of the ownership journey, thoughtfully streamlined.</p>
+          <p class="t-lead text-white-65 mt-4" data-reveal data-reveal-delay="0.2">Every step of the ownership journey, thoughtfully streamlined.</p>
         </div>
 
         <!-- cards -->
-        <div class="grid gap-6 mt-12 md:mt-16 sm:grid-cols-2 lg:grid-cols-4">
-
+        <div class="row g-4 mt-5">
           <!-- 01 -->
-          <article class="group flex flex-col rounded-md overflow-hidden bg-white/[0.04] border border-white/10 shadow-lg transition duration-300 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.06]" data-reveal>
-            <div class="relative aspect-[4/3] overflow-hidden">
-              <img src="images/experience/browse.jpg" alt="Curated lineup of premium vehicles in a dark showroom" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-              <div class="absolute inset-x-0 bottom-0 h-1/2" style="background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
-              <span class="absolute top-3 left-3 t-data text-cyan">01</span>
-            </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="t-h3 text-white">Browse Inventory</h3>
-              <p class="t-body-sm text-white/55 mt-2 flex-1">Explore our current collection and find the vehicle that fits your lifestyle, preferences, and budget.</p>
-              <a href="#" class="mt-5 t-button text-cyan inline-flex items-center gap-1.5">Browse Inventory<svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-            </div>
-          </article>
-
+          <div class="col-12 col-sm-6 col-lg-3" data-reveal>
+            <article class="h-100 hover-parent zoom-parent d-flex flex-column rounded-md overflow-hidden bg-white-04 border border-white-10 shadow hover-lift">
+              <div class="position-relative overflow-hidden" style="aspect-ratio:4/3">
+                <img src="images/experience/browse.jpg" alt="Curated lineup of premium vehicles in a dark showroom" class="w-100 h-100 object-fit-cover zoom-img" loading="lazy" />
+                <div class="position-absolute start-0 end-0 bottom-0" style="height:50%; background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
+                <span class="position-absolute top-0 start-0 m-3 t-data text-cyan">01</span>
+              </div>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="t-h3 text-white">Browse Inventory</h3>
+                <p class="t-body-sm text-white-55 mt-2 flex-grow-1">Explore our current collection and find the vehicle that fits your lifestyle, preferences, and budget.</p>
+                <a href="#" class="mt-4 t-button text-cyan d-inline-flex align-items-center gap-1">Browse Inventory<svg class="sz-4 nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </article>
+          </div>
           <!-- 02 -->
-          <article class="group flex flex-col rounded-md overflow-hidden bg-white/[0.04] border border-white/10 shadow-lg transition duration-300 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.06]" data-reveal data-reveal-delay="0.08">
-            <div class="relative aspect-[4/3] overflow-hidden">
-              <img src="images/experience/test-drive.jpg" alt="Hands on the steering wheel of a luxury vehicle at dusk" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-              <div class="absolute inset-x-0 bottom-0 h-1/2" style="background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
-              <span class="absolute top-3 left-3 t-data text-cyan">02</span>
-            </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="t-h3 text-white">Schedule Test Drive</h3>
-              <p class="t-body-sm text-white/55 mt-2 flex-1">Experience the vehicle firsthand with a personalized test drive scheduled at your convenience.</p>
-              <a href="#" class="mt-5 t-button text-cyan inline-flex items-center gap-1.5">Schedule Test Drive<svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-            </div>
-          </article>
-
+          <div class="col-12 col-sm-6 col-lg-3" data-reveal data-reveal-delay="0.08">
+            <article class="h-100 hover-parent zoom-parent d-flex flex-column rounded-md overflow-hidden bg-white-04 border border-white-10 shadow hover-lift">
+              <div class="position-relative overflow-hidden" style="aspect-ratio:4/3">
+                <img src="images/experience/test-drive.jpg" alt="Hands on the steering wheel of a luxury vehicle at dusk" class="w-100 h-100 object-fit-cover zoom-img" loading="lazy" />
+                <div class="position-absolute start-0 end-0 bottom-0" style="height:50%; background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
+                <span class="position-absolute top-0 start-0 m-3 t-data text-cyan">02</span>
+              </div>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="t-h3 text-white">Schedule Test Drive</h3>
+                <p class="t-body-sm text-white-55 mt-2 flex-grow-1">Experience the vehicle firsthand with a personalized test drive scheduled at your convenience.</p>
+                <a href="#" class="mt-4 t-button text-cyan d-inline-flex align-items-center gap-1">Schedule Test Drive<svg class="sz-4 nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </article>
+          </div>
           <!-- 03 -->
-          <article class="group flex flex-col rounded-md overflow-hidden bg-white/[0.04] border border-white/10 shadow-lg transition duration-300 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.06]" data-reveal data-reveal-delay="0.16">
-            <div class="relative aspect-[4/3] overflow-hidden">
-              <img src="images/experience/trade.jpg" alt="Elegant key handoff beside a premium vehicle" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-              <div class="absolute inset-x-0 bottom-0 h-1/2" style="background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
-              <span class="absolute top-3 left-3 t-data text-cyan">03</span>
-            </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="t-h3 text-white">Trade or Sell</h3>
-              <p class="t-body-sm text-white/55 mt-2 flex-1">Receive a professional valuation and explore trade-in or acquisition opportunities with confidence.</p>
-              <a href="#" class="mt-5 t-button text-cyan inline-flex items-center gap-1.5">Trade or Sell<svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-            </div>
-          </article>
-
+          <div class="col-12 col-sm-6 col-lg-3" data-reveal data-reveal-delay="0.16">
+            <article class="h-100 hover-parent zoom-parent d-flex flex-column rounded-md overflow-hidden bg-white-04 border border-white-10 shadow hover-lift">
+              <div class="position-relative overflow-hidden" style="aspect-ratio:4/3">
+                <img src="images/experience/trade.jpg" alt="Elegant key handoff beside a premium vehicle" class="w-100 h-100 object-fit-cover zoom-img" loading="lazy" />
+                <div class="position-absolute start-0 end-0 bottom-0" style="height:50%; background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
+                <span class="position-absolute top-0 start-0 m-3 t-data text-cyan">03</span>
+              </div>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="t-h3 text-white">Trade or Sell</h3>
+                <p class="t-body-sm text-white-55 mt-2 flex-grow-1">Receive a professional valuation and explore trade-in or acquisition opportunities with confidence.</p>
+                <a href="#" class="mt-4 t-button text-cyan d-inline-flex align-items-center gap-1">Trade or Sell<svg class="sz-4 nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </article>
+          </div>
           <!-- 04 -->
-          <article class="group flex flex-col rounded-md overflow-hidden bg-white/[0.04] border border-white/10 shadow-lg transition duration-300 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.06]" data-reveal data-reveal-delay="0.24">
-            <div class="relative aspect-[4/3] overflow-hidden">
-              <img src="images/experience/approval.jpg" alt="Premium customer consultation beside a luxury SUV" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-              <div class="absolute inset-x-0 bottom-0 h-1/2" style="background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
-              <span class="absolute top-3 left-3 t-data text-cyan">04</span>
-            </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="t-h3 text-white">Credit Approval</h3>
-              <p class="t-body-sm text-white/55 mt-2 flex-1">Secure financing options tailored to your needs through a simple and transparent process.</p>
-              <a href="#" class="mt-5 t-button text-cyan inline-flex items-center gap-1.5">Get Approved<svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-            </div>
-          </article>
-
+          <div class="col-12 col-sm-6 col-lg-3" data-reveal data-reveal-delay="0.24">
+            <article class="h-100 hover-parent zoom-parent d-flex flex-column rounded-md overflow-hidden bg-white-04 border border-white-10 shadow hover-lift">
+              <div class="position-relative overflow-hidden" style="aspect-ratio:4/3">
+                <img src="images/experience/approval.jpg" alt="Premium customer consultation beside a luxury SUV" class="w-100 h-100 object-fit-cover zoom-img" loading="lazy" />
+                <div class="position-absolute start-0 end-0 bottom-0" style="height:50%; background: linear-gradient(transparent, rgb(16 15 19 / 0.45));"></div>
+                <span class="position-absolute top-0 start-0 m-3 t-data text-cyan">04</span>
+              </div>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="t-h3 text-white">Credit Approval</h3>
+                <p class="t-body-sm text-white-55 mt-2 flex-grow-1">Secure financing options tailored to your needs through a simple and transparent process.</p>
+                <a href="#" class="mt-4 t-button text-cyan d-inline-flex align-items-center gap-1">Get Approved<svg class="sz-4 nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ============ OWNERSHIP BENEFITS — More Than Just a Vehicle (2 premium cards) ============ -->
-    <section class="bg-section pt-16 md:pt-24 pb-3xl">
+    <section class="bg-section pt-section pb-3xl">
       <div class="container">
         <!-- intro -->
-        <div class="max-w-[640px]">
+        <div style="max-width:640px">
           <div class="t-eyebrow text-blue" data-reveal>Ownership Benefits</div>
           <h2 class="t-display-l mt-3" data-reveal data-reveal-delay="0.1">More Than Just a Vehicle</h2>
           <p class="t-lead text-muted mt-4" data-reveal data-reveal-delay="0.2">Every vehicle comes backed by benefits designed to make ownership easier, more transparent, and more rewarding.</p>
         </div>
 
         <!-- cards -->
-        <div class="grid gap-6 md:gap-8 mt-12 md:mt-16 lg:grid-cols-2">
-
+        <div class="row g-4 mt-5">
           <!-- 01 · Lifetime Warranty -->
-          <article class="card group flex flex-col hover:shadow-lg hover:-translate-y-1.5 transition duration-300" data-reveal>
-            <div class="relative aspect-[16/9] overflow-hidden">
-              <img src="images/benefits/lifetime-warranty.jpg" alt="Family beside their premium SUV at sunset outside a modern dealership" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-            </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="t-h3">Lifetime Warranty</h3>
-              <p class="t-body-sm text-muted mt-2">Eligible vehicles may qualify for an available lifetime warranty, providing added confidence long after you drive away.</p>
-
-              <!-- feature row -->
-              <div class="grid grid-cols-3 divide-x divide-border border-y border-border my-6 py-4">
-                <div class="flex flex-col items-center text-center gap-2.5 px-2">
-                  <svg class="w-5 h-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                  <span class="t-caption text-muted">Lifetime Coverage</span>
-                </div>
-                <div class="flex flex-col items-center text-center gap-2.5 px-2">
-                  <svg class="w-5 h-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.8L19 16M4 16h16v3H4z"/><circle cx="8" cy="19" r="1.3"/><circle cx="16" cy="19" r="1.3"/></svg>
-                  <span class="t-caption text-muted">Eligible Vehicles</span>
-                </div>
-                <div class="flex flex-col items-center text-center gap-2.5 px-2">
-                  <svg class="w-5 h-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1-.6-1.4V5a2 2 0 0 1 2-2h6.9a2 2 0 0 1 1.4.6l7.5 7.5a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
-                  <span class="t-caption text-muted">Available Coverage</span>
-                </div>
+          <div class="col-lg-6" data-reveal>
+            <article class="card hover-parent zoom-parent h-100 d-flex flex-column hover-lift">
+              <div class="position-relative overflow-hidden" style="aspect-ratio:16/9">
+                <img src="images/benefits/lifetime-warranty.jpg" alt="Family beside their premium SUV at sunset outside a modern dealership" class="w-100 h-100 object-fit-cover zoom-img" loading="lazy" />
               </div>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="t-h3">Lifetime Warranty</h3>
+                <p class="t-body-sm text-muted mt-2">Eligible vehicles may qualify for an available lifetime warranty, providing added confidence long after you drive away.</p>
 
-              <a href="#" class="btn btn--secondary self-start">Learn More<svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-            </div>
-          </article>
+                <!-- feature row -->
+                <div class="d-flex text-center border-top border-bottom my-4 py-3">
+                  <div class="flex-fill d-flex flex-column align-items-center gap-2 px-2 border-end">
+                    <svg class="sz-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    <span class="t-caption text-muted">Lifetime Coverage</span>
+                  </div>
+                  <div class="flex-fill d-flex flex-column align-items-center gap-2 px-2 border-end">
+                    <svg class="sz-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.8L19 16M4 16h16v3H4z"/><circle cx="8" cy="19" r="1.3"/><circle cx="16" cy="19" r="1.3"/></svg>
+                    <span class="t-caption text-muted">Eligible Vehicles</span>
+                  </div>
+                  <div class="flex-fill d-flex flex-column align-items-center gap-2 px-2">
+                    <svg class="sz-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1-.6-1.4V5a2 2 0 0 1 2-2h6.9a2 2 0 0 1 1.4.6l7.5 7.5a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+                    <span class="t-caption text-muted">Available Coverage</span>
+                  </div>
+                </div>
+
+                <a href="#" class="btn btn--secondary align-self-start">Learn More<svg class="sz-4 nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </article>
+          </div>
 
           <!-- 02 · VIP Benefits Program -->
-          <article class="card group flex flex-col hover:shadow-lg hover:-translate-y-1.5 transition duration-300" data-reveal data-reveal-delay="0.1">
-            <div class="relative aspect-[16/9] overflow-hidden">
-              <img src="images/benefits/vip-benefits.jpg" alt="Premium dealership exterior at blue hour with luxury vehicles arriving" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-            </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="t-h3">VIP Benefits Program</h3>
-              <p class="t-body-sm text-muted mt-2">Exclusive ownership perks, priority support, vehicle sourcing assistance, and member-only benefits designed around your lifestyle.</p>
-
-              <!-- feature row -->
-              <div class="grid grid-cols-3 divide-x divide-border border-y border-border my-6 py-4">
-                <div class="flex flex-col items-center text-center gap-2.5 px-2">
-                  <svg class="w-5 h-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.2"/><rect x="17" y="13" width="4" height="6" rx="1.2"/><path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13"/></svg>
-                  <span class="t-caption text-muted">Priority Support</span>
-                </div>
-                <div class="flex flex-col items-center text-center gap-2.5 px-2">
-                  <svg class="w-5 h-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  <span class="t-caption text-muted">Vehicle Sourcing</span>
-                </div>
-                <div class="flex flex-col items-center text-center gap-2.5 px-2">
-                  <svg class="w-5 h-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 14.85 8.3 21.25 9.25 16.6 13.75 17.7 20.1 12 17.1 6.3 20.1 7.4 13.75 2.75 9.25 9.15 8.3"/></svg>
-                  <span class="t-caption text-muted">Member Perks</span>
-                </div>
+          <div class="col-lg-6" data-reveal data-reveal-delay="0.1">
+            <article class="card hover-parent zoom-parent h-100 d-flex flex-column hover-lift">
+              <div class="position-relative overflow-hidden" style="aspect-ratio:16/9">
+                <img src="images/benefits/vip-benefits.jpg" alt="Premium dealership exterior at blue hour with luxury vehicles arriving" class="w-100 h-100 object-fit-cover zoom-img" loading="lazy" />
               </div>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="t-h3">VIP Benefits Program</h3>
+                <p class="t-body-sm text-muted mt-2">Exclusive ownership perks, priority support, vehicle sourcing assistance, and member-only benefits designed around your lifestyle.</p>
 
-              <a href="#" class="btn btn--secondary self-start">Explore Benefits<svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-            </div>
-          </article>
+                <!-- feature row -->
+                <div class="d-flex text-center border-top border-bottom my-4 py-3">
+                  <div class="flex-fill d-flex flex-column align-items-center gap-2 px-2 border-end">
+                    <svg class="sz-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.2"/><rect x="17" y="13" width="4" height="6" rx="1.2"/><path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13"/></svg>
+                    <span class="t-caption text-muted">Priority Support</span>
+                  </div>
+                  <div class="flex-fill d-flex flex-column align-items-center gap-2 px-2 border-end">
+                    <svg class="sz-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span class="t-caption text-muted">Vehicle Sourcing</span>
+                  </div>
+                  <div class="flex-fill d-flex flex-column align-items-center gap-2 px-2">
+                    <svg class="sz-5 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 14.85 8.3 21.25 9.25 16.6 13.75 17.7 20.1 12 17.1 6.3 20.1 7.4 13.75 2.75 9.25 9.15 8.3"/></svg>
+                    <span class="t-caption text-muted">Member Perks</span>
+                  </div>
+                </div>
 
+                <a href="#" class="btn btn--secondary align-self-start">Explore Benefits<svg class="sz-4 nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ============ CERTIFIED INVENTORY (contained dark spotlight panel) ============ -->
-    <section class="bg-base pt-16 md:pt-24 pb-3xl">
+    <section class="bg-base pt-section pb-3xl">
       <div class="container">
-        <div class="relative overflow-hidden rounded-lg shadow-lg isolate"
-             style="background: radial-gradient(52% 62% at 62% 48%, rgba(31,95,191,0.35), transparent 70%), linear-gradient(160deg, #08111F, #0D1B35 60%, #0a1430);">
+        <div class="position-relative overflow-hidden rounded-lg shadow"
+             style="isolation:isolate; background: radial-gradient(52% 62% at 62% 48%, rgba(31,95,191,0.35), transparent 70%), linear-gradient(160deg, #08111F, #0D1B35 60%, #0a1430);">
           <!-- Paper Design animated mesh-gradient mounts here (falls back to the CSS bg above) -->
-          <div data-mesh class="absolute inset-0 z-0"></div>
+          <div data-mesh class="position-absolute top-0 start-0 w-100 h-100" style="z-index:0"></div>
           <!-- natural soft contact shadow under the vehicles -->
-          <div data-reveal="car" data-reveal-delay="0.2" class="absolute z-[1] right-[7%] top-[calc(50%+82px)] w-[46%] h-9 hidden md:block" style="background: radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 70%); filter: blur(9px);"></div>
+          <div data-reveal="car" data-reveal-delay="0.2" class="position-absolute d-none d-md-block" style="z-index:1; right:7%; top:calc(50% + 82px); width:46%; height:2.25rem; background: radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 70%); filter: blur(9px);"></div>
           <!-- cut-out vehicles (transparent PNG) layered over the shader, vertically centered, floats up on scroll -->
-          <img src="images/certified/vehicles-cutout.png" alt="Premium certified SUVs" data-reveal="car" data-reveal-delay="0.2" class="absolute z-[2] right-[3%] top-1/2 w-[54%] max-w-[680px] hidden md:block" loading="lazy" />
+          <img src="images/certified/vehicles-cutout.png" alt="Premium certified SUVs" data-reveal="car" data-reveal-delay="0.2" class="position-absolute d-none d-md-block" style="z-index:2; right:3%; top:50%; width:54%; max-width:680px" loading="lazy" />
           <!-- left scrim keeps copy legible -->
-          <div class="absolute inset-0 z-[3]" style="background: linear-gradient(90deg, #08111F 0%, rgba(8,17,31,0.85) 28%, rgba(8,17,31,0.2) 54%, rgba(8,17,31,0) 72%);"></div>
+          <div class="position-absolute top-0 start-0 w-100 h-100" style="z-index:3; background: linear-gradient(90deg, #08111F 0%, rgba(8,17,31,0.85) 28%, rgba(8,17,31,0.2) 54%, rgba(8,17,31,0) 72%);"></div>
 
-          <div class="relative z-[4] grid lg:grid-cols-2 items-center min-h-[440px] md:min-h-[520px]">
-            <div class="p-8 sm:p-12 lg:p-16 text-white max-w-[600px]">
-              <div class="t-eyebrow text-cyan" data-reveal="left">Certified Inventory</div>
-              <h2 class="t-h1 text-white mt-4" data-reveal="left" data-reveal-delay="0.08">Every Vehicle, Carefully Selected.</h2>
-              <p class="t-lead text-white/70 mt-5" data-reveal="left" data-reveal-delay="0.16">Every vehicle is thoroughly inspected, professionally reconditioned, and prepared to meet our quality standards before it reaches our inventory.</p>
+          <div class="position-relative row align-items-center g-0" style="z-index:4; min-height:440px">
+            <div class="col-lg-6">
+              <div class="p-4 p-sm-5 text-white" style="max-width:600px">
+                <div class="t-eyebrow text-cyan" data-reveal="left">Certified Inventory</div>
+                <h2 class="t-h1 text-white mt-4" data-reveal="left" data-reveal-delay="0.08">Every Vehicle, Carefully Selected.</h2>
+                <p class="t-lead text-white-70 mt-4" data-reveal="left" data-reveal-delay="0.16">Every vehicle is thoroughly inspected, professionally reconditioned, and prepared to meet our quality standards before it reaches our inventory.</p>
 
-              <div class="mt-8" data-reveal="left" data-reveal-delay="0.24">
-                <a href="#" class="btn btn--primary btn--lg">Browse Inventory<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                <div class="mt-4" data-reveal="left" data-reveal-delay="0.24">
+                  <a href="#" class="btn btn--primary btn--lg">Browse Inventory<svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                </div>
+
+                <ul class="row row-cols-1 row-cols-sm-2 g-2 mt-4 list-unstyled p-0 m-0" data-reveal="left" data-reveal-delay="0.3">
+                  <li class="col d-flex align-items-center gap-2"><svg class="sz-4 flex-shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white-85">Multi-Point Inspection</span></li>
+                  <li class="col d-flex align-items-center gap-2"><svg class="sz-4 flex-shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white-85">Professionally Reconditioned</span></li>
+                  <li class="col d-flex align-items-center gap-2"><svg class="sz-4 flex-shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white-85">Vehicle History Reviewed</span></li>
+                  <li class="col d-flex align-items-center gap-2"><svg class="sz-4 flex-shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white-85">Ready For Delivery</span></li>
+                </ul>
               </div>
-
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mt-9 list-none p-0 m-0" data-reveal="left" data-reveal-delay="0.3">
-                <li class="flex items-center gap-2.5"><svg class="w-4 h-4 shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white/85">Multi-Point Inspection</span></li>
-                <li class="flex items-center gap-2.5"><svg class="w-4 h-4 shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white/85">Professionally Reconditioned</span></li>
-                <li class="flex items-center gap-2.5"><svg class="w-4 h-4 shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white/85">Vehicle History Reviewed</span></li>
-                <li class="flex items-center gap-2.5"><svg class="w-4 h-4 shrink-0 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="t-body-sm text-white/85">Ready For Delivery</span></li>
-              </ul>
             </div>
-            <div class="hidden lg:block"></div>
+            <div class="col-lg-6 d-none d-lg-block"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============ INSTAGRAM — Follow the journey ============ -->
-    <section class="bg-base pt-16 md:pt-24 pb-3xl">
+    <section class="bg-base pt-section pb-3xl">
       <div class="container">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-[560px]">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-4">
+          <div style="max-width:560px">
             <div class="t-eyebrow text-blue" data-reveal>@drivemaxusa</div>
             <h2 class="t-display-l mt-3" data-reveal data-reveal-delay="0.1">Follow the journey</h2>
             <p class="t-lead text-muted mt-4" data-reveal data-reveal-delay="0.2">Fresh arrivals, happy owners and behind-the-scenes from the lot — every day on Instagram.</p>
           </div>
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="btn btn--secondary shrink-0" data-reveal data-reveal-delay="0.3">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="btn btn--secondary flex-shrink-0" data-reveal data-reveal-delay="0.3">
+            <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
             Follow us
           </a>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mt-12 md:mt-16">
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="group relative block aspect-square overflow-hidden rounded-md" data-reveal>
-            <img src="images/steps/step1.jpg" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-            <span class="absolute inset-0 flex items-center justify-center bg-navy/55 opacity-0 group-hover:opacity-100 transition"><svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          </a>
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="group relative block aspect-square overflow-hidden rounded-md" data-reveal data-reveal-delay="0.06">
-            <img src="images/experience/trade.jpg" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-            <span class="absolute inset-0 flex items-center justify-center bg-navy/55 opacity-0 group-hover:opacity-100 transition"><svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          </a>
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="group relative block aspect-square overflow-hidden rounded-md" data-reveal data-reveal-delay="0.12">
-            <img src="images/experience/test-drive.jpg" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-            <span class="absolute inset-0 flex items-center justify-center bg-navy/55 opacity-0 group-hover:opacity-100 transition"><svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          </a>
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="group relative block aspect-square overflow-hidden rounded-md" data-reveal data-reveal-delay="0.18">
-            <img src="images/experience/browse.jpg" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-            <span class="absolute inset-0 flex items-center justify-center bg-navy/55 opacity-0 group-hover:opacity-100 transition"><svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          </a>
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="group relative block aspect-square overflow-hidden rounded-md" data-reveal data-reveal-delay="0.24">
-            <img src="images/finance/lot-night.jpg" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-            <span class="absolute inset-0 flex items-center justify-center bg-navy/55 opacity-0 group-hover:opacity-100 transition"><svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          </a>
-          <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="group relative block aspect-square overflow-hidden rounded-md" data-reveal data-reveal-delay="0.3">
-            <img src="images/experience/approval.jpg" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-            <span class="absolute inset-0 flex items-center justify-center bg-navy/55 opacity-0 group-hover:opacity-100 transition"><svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          </a>
+        <div class="row g-3 mt-5">
+          <div class="col-6 col-sm-4 col-lg-2" data-reveal>
+            <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="d-block position-relative overflow-hidden rounded-md zoom-parent" style="aspect-ratio:1/1">
+              <img src="images/steps/step1.jpg" alt="" class="w-100 h-100 object-fit-cover zoom-img-lg" loading="lazy" />
+              <span class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-navy-55 hover-reveal"><svg class="sz-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-lg-2" data-reveal data-reveal-delay="0.06">
+            <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="d-block position-relative overflow-hidden rounded-md zoom-parent" style="aspect-ratio:1/1">
+              <img src="images/experience/trade.jpg" alt="" class="w-100 h-100 object-fit-cover zoom-img-lg" loading="lazy" />
+              <span class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-navy-55 hover-reveal"><svg class="sz-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-lg-2" data-reveal data-reveal-delay="0.12">
+            <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="d-block position-relative overflow-hidden rounded-md zoom-parent" style="aspect-ratio:1/1">
+              <img src="images/experience/test-drive.jpg" alt="" class="w-100 h-100 object-fit-cover zoom-img-lg" loading="lazy" />
+              <span class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-navy-55 hover-reveal"><svg class="sz-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-lg-2" data-reveal data-reveal-delay="0.18">
+            <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="d-block position-relative overflow-hidden rounded-md zoom-parent" style="aspect-ratio:1/1">
+              <img src="images/experience/browse.jpg" alt="" class="w-100 h-100 object-fit-cover zoom-img-lg" loading="lazy" />
+              <span class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-navy-55 hover-reveal"><svg class="sz-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-lg-2" data-reveal data-reveal-delay="0.24">
+            <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="d-block position-relative overflow-hidden rounded-md zoom-parent" style="aspect-ratio:1/1">
+              <img src="images/finance/lot-night.jpg" alt="" class="w-100 h-100 object-fit-cover zoom-img-lg" loading="lazy" />
+              <span class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-navy-55 hover-reveal"><svg class="sz-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-lg-2" data-reveal data-reveal-delay="0.3">
+            <a href="https://instagram.com/drivemaxusa" target="_blank" rel="noopener" class="d-block position-relative overflow-hidden rounded-md zoom-parent" style="aspect-ratio:1/1">
+              <img src="images/experience/approval.jpg" alt="" class="w-100 h-100 object-fit-cover zoom-img-lg" loading="lazy" />
+              <span class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-navy-55 hover-reveal"><svg class="sz-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ============ GOOGLE REVIEWS ============ -->
-    <section class="bg-section pt-16 md:pt-24 pb-3xl">
+    <section class="bg-section pt-section pb-3xl">
       <div class="container">
-        <div class="grid lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16 items-center">
+        <div class="row g-4 gy-5 align-items-center">
           <!-- aggregate -->
-          <div>
+          <div class="col-lg-5">
             <div class="t-eyebrow text-blue" data-reveal>Reviews</div>
             <h2 class="t-display-l mt-3" data-reveal data-reveal-delay="0.1">Loved by our community</h2>
-            <div class="flex items-center gap-4 mt-6" data-reveal data-reveal-delay="0.18">
-              <div class="t-display-xl leading-none">4.9</div>
+            <div class="d-flex align-items-center gap-3 mt-4" data-reveal data-reveal-delay="0.18">
+              <div class="t-display-xl lh-1">4.9</div>
               <div>
-                <div class="flex gap-0.5 text-warning">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
+                <div class="d-flex text-warning" style="gap:2px">
+                  <svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
+                  <svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
+                  <svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
+                  <svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
+                  <svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg>
                 </div>
-                <div class="t-caption text-muted mt-1.5 inline-flex items-center gap-1.5">
-                  <svg class="w-4 h-4" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                <div class="t-caption text-muted mt-1 d-inline-flex align-items-center gap-1">
+                  <svg class="sz-4" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
                   Based on 600+ Google reviews
                 </div>
               </div>
             </div>
-            <a href="#" class="btn btn--outline mt-8" data-reveal data-reveal-delay="0.24">Read all reviews
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <a href="#" class="btn btn--outline mt-4" data-reveal data-reveal-delay="0.24">Read all reviews
+              <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
           </div>
 
           <!-- review cards -->
-          <div class="grid sm:grid-cols-2 gap-5">
-            <figure class="card card__body" data-reveal>
-              <div class="flex gap-0.5 text-warning"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
-              <blockquote class="t-body-sm text-body mt-3">“From the first call to driving off the lot, the team made financing painless — even with an ITIN. Couldn't be happier with my Explorer.”</blockquote>
-              <figcaption class="flex items-center gap-3 mt-5 pt-5 border-t border-border">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-soft text-blue font-display font-semibold">M</span>
-                <span><span class="t-label block text-ink">Maria G.</span><span class="t-caption text-faint">via Google</span></span>
-              </figcaption>
-            </figure>
-            <figure class="card card__body" data-reveal data-reveal-delay="0.08">
-              <div class="flex gap-0.5 text-warning"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
-              <blockquote class="t-body-sm text-body mt-3">“No pressure, no games. They found me a great rate and the SUV was spotless. Highly recommend Drive Max.”</blockquote>
-              <figcaption class="flex items-center gap-3 mt-5 pt-5 border-t border-border">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-soft text-blue font-display font-semibold">D</span>
-                <span><span class="t-label block text-ink">David R.</span><span class="t-caption text-faint">via Google</span></span>
-              </figcaption>
-            </figure>
-            <figure class="card card__body" data-reveal data-reveal-delay="0.16">
-              <div class="flex gap-0.5 text-warning"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
-              <blockquote class="t-body-sm text-body mt-3">“Sold them my old car and bought a newer one the same day. Fair offer, fast paperwork, friendly people.”</blockquote>
-              <figcaption class="flex items-center gap-3 mt-5 pt-5 border-t border-border">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-soft text-blue font-display font-semibold">J</span>
-                <span><span class="t-label block text-ink">Jasmine T.</span><span class="t-caption text-faint">via Google</span></span>
-              </figcaption>
-            </figure>
-            <figure class="card card__body" data-reveal data-reveal-delay="0.24">
-              <div class="flex gap-0.5 text-warning"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
-              <blockquote class="t-body-sm text-body mt-3">“Best car-buying experience I've had. They actually listened to my budget and delivered.”</blockquote>
-              <figcaption class="flex items-center gap-3 mt-5 pt-5 border-t border-border">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-soft text-blue font-display font-semibold">A</span>
-                <span><span class="t-label block text-ink">Andre P.</span><span class="t-caption text-faint">via Google</span></span>
-              </figcaption>
-            </figure>
+          <div class="col-lg-7">
+            <div class="row g-4">
+              <div class="col-sm-6" data-reveal>
+                <figure class="card card__body h-100">
+                  <div class="d-flex text-warning" style="gap:2px"><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
+                  <blockquote class="t-body-sm text-body mt-3">“From the first call to driving off the lot, the team made financing painless — even with an ITIN. Couldn't be happier with my Explorer.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-4 pt-4 border-top">
+                    <span class="d-inline-flex align-items-center justify-content-center sz-9 rounded-full bg-blue-soft text-blue font-display fw-semibold">M</span>
+                    <span><span class="t-label d-block text-ink">Maria G.</span><span class="t-caption text-faint">via Google</span></span>
+                  </figcaption>
+                </figure>
+              </div>
+              <div class="col-sm-6" data-reveal data-reveal-delay="0.08">
+                <figure class="card card__body h-100">
+                  <div class="d-flex text-warning" style="gap:2px"><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
+                  <blockquote class="t-body-sm text-body mt-3">“No pressure, no games. They found me a great rate and the SUV was spotless. Highly recommend Drive Max.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-4 pt-4 border-top">
+                    <span class="d-inline-flex align-items-center justify-content-center sz-9 rounded-full bg-blue-soft text-blue font-display fw-semibold">D</span>
+                    <span><span class="t-label d-block text-ink">David R.</span><span class="t-caption text-faint">via Google</span></span>
+                  </figcaption>
+                </figure>
+              </div>
+              <div class="col-sm-6" data-reveal data-reveal-delay="0.16">
+                <figure class="card card__body h-100">
+                  <div class="d-flex text-warning" style="gap:2px"><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
+                  <blockquote class="t-body-sm text-body mt-3">“Sold them my old car and bought a newer one the same day. Fair offer, fast paperwork, friendly people.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-4 pt-4 border-top">
+                    <span class="d-inline-flex align-items-center justify-content-center sz-9 rounded-full bg-blue-soft text-blue font-display fw-semibold">J</span>
+                    <span><span class="t-label d-block text-ink">Jasmine T.</span><span class="t-caption text-faint">via Google</span></span>
+                  </figcaption>
+                </figure>
+              </div>
+              <div class="col-sm-6" data-reveal data-reveal-delay="0.24">
+                <figure class="card card__body h-100">
+                  <div class="d-flex text-warning" style="gap:2px"><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg><svg class="sz-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16.9 5.9 19.4 7.4 12.9l-5-4.3 6.6-.6z"/></svg></div>
+                  <blockquote class="t-body-sm text-body mt-3">“Best car-buying experience I've had. They actually listened to my budget and delivered.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-4 pt-4 border-top">
+                    <span class="d-inline-flex align-items-center justify-content-center sz-9 rounded-full bg-blue-soft text-blue font-display fw-semibold">A</span>
+                    <span><span class="t-label d-block text-ink">Andre P.</span><span class="t-caption text-faint">via Google</span></span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1037,82 +1033,87 @@
             radial-gradient(72% 62% at 4% 98%, color-mix(in srgb, #2A4FA2 70%, transparent), transparent 58%),
             radial-gradient(48% 44% at 58% 118%, color-mix(in srgb, var(--color-cyan) 22%, transparent), transparent 60%),
             linear-gradient(155deg, #0F2759 0%, #0F2759 42%, color-mix(in srgb, #2A4FA2 70%, #0F2759) 100%);">
-    <div class="container pt-16 md:pt-20 pb-12 grid gap-10 lg:gap-8 sm:grid-cols-2 lg:grid-cols-12">
-      <!-- brand + social -->
-      <div class="lg:col-span-4">
-        <img src="images/hero/drivemax_new_logo.svg" alt="Drive Max USA" class="h-16 w-auto" />
-        <p class="t-body-sm text-white/60 mt-5 max-w-[34ch]">Pre-owned &amp; luxury vehicles, financed your way — including Tax ID / ITIN approvals. Woodbury, NY.</p>
-        <div class="flex items-center gap-3 mt-6">
-          <a href="#" aria-label="Instagram" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 text-white/80 hover:bg-cyan hover:text-navy hover:border-cyan transition"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-          <a href="#" aria-label="Facebook" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 text-white/80 hover:bg-cyan hover:text-navy hover:border-cyan transition"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h2.6l.4-3H13V9.2c0-.9.3-1.5 1.6-1.5H16V5.1C15.7 5.1 14.7 5 13.5 5 11 5 9.3 6.5 9.3 9v2H7v3h2.3v8H13z"/></svg></a>
-          <a href="#" aria-label="YouTube" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 text-white/80 hover:bg-cyan hover:text-navy hover:border-cyan transition"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a2.6 2.6 0 0 0-1.8-1.8C18.6 6 12 6 12 6s-6.6 0-8.2.4A2.6 2.6 0 0 0 2 8.2 27 27 0 0 0 1.7 12 27 27 0 0 0 2 15.8a2.6 2.6 0 0 0 1.8 1.8C5.4 18 12 18 12 18s6.6 0 8.2-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22.3 12 27 27 0 0 0 22 8.2zM10 15V9l5 3-5 3z"/></svg></a>
+    <div class="container pt-section pb-5">
+      <div class="row g-4">
+        <!-- brand + social -->
+        <div class="col-12 col-lg-4">
+          <img src="images/hero/drivemax_new_logo.svg" alt="Drive Max USA" style="height:64px" />
+          <p class="t-body-sm text-white-60 mt-4" style="max-width:34ch">Pre-owned &amp; luxury vehicles, financed your way — including Tax ID / ITIN approvals. Woodbury, NY.</p>
+          <div class="d-flex align-items-center gap-3 mt-4">
+            <a href="#" aria-label="Instagram" class="social-ic d-inline-flex align-items-center justify-content-center sz-10 rounded-full border border-white-15 text-white-80 transition"><svg class="sz-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+            <a href="#" aria-label="Facebook" class="social-ic d-inline-flex align-items-center justify-content-center sz-10 rounded-full border border-white-15 text-white-80 transition"><svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h2.6l.4-3H13V9.2c0-.9.3-1.5 1.6-1.5H16V5.1C15.7 5.1 14.7 5 13.5 5 11 5 9.3 6.5 9.3 9v2H7v3h2.3v8H13z"/></svg></a>
+            <a href="#" aria-label="YouTube" class="social-ic d-inline-flex align-items-center justify-content-center sz-10 rounded-full border border-white-15 text-white-80 transition"><svg class="sz-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a2.6 2.6 0 0 0-1.8-1.8C18.6 6 12 6 12 6s-6.6 0-8.2.4A2.6 2.6 0 0 0 2 8.2 27 27 0 0 0 1.7 12 27 27 0 0 0 2 15.8a2.6 2.6 0 0 0 1.8 1.8C5.4 18 12 18 12 18s6.6 0 8.2-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22.3 12 27 27 0 0 0 22 8.2zM10 15V9l5 3-5 3z"/></svg></a>
+          </div>
         </div>
+        <!-- link columns -->
+        <nav class="col-6 col-lg-2" aria-label="Inventory">
+          <div class="t-eyebrow text-cyan">Our Inventory</div>
+          <ul class="list-unstyled p-0 mt-3 d-flex flex-column gap-2">
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Pre-Owned</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Certified Pre-Owned</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Featured Vehicles</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Current Specials</a></li>
+          </ul>
+        </nav>
+        <nav class="col-6 col-lg-2" aria-label="Service & Parts">
+          <div class="t-eyebrow text-cyan">Service &amp; Parts</div>
+          <ul class="list-unstyled p-0 mt-3 d-flex flex-column gap-2">
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Service Specials</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Parts Specials</a></li>
+          </ul>
+        </nav>
+        <nav class="col-6 col-lg-2" aria-label="Finance Center">
+          <div class="t-eyebrow text-cyan">Finance Center</div>
+          <ul class="list-unstyled p-0 mt-3 d-flex flex-column gap-2">
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Finance Application</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Payment Calculator</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Value Your Trade</a></li>
+          </ul>
+        </nav>
+        <nav class="col-6 col-lg-2" aria-label="Our Dealership">
+          <div class="t-eyebrow text-cyan">Our Dealership</div>
+          <ul class="list-unstyled p-0 mt-3 d-flex flex-column gap-2">
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Contact Us</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Directions</a></li>
+            <li><a href="#" class="t-body-sm text-white-70 hover-text-white transition">Our Blog</a></li>
+          </ul>
+        </nav>
       </div>
-      <!-- link columns -->
-      <nav class="lg:col-span-2" aria-label="Inventory">
-        <div class="t-eyebrow text-cyan">Our Inventory</div>
-        <ul class="list-none p-0 mt-4 space-y-2.5">
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Pre-Owned</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Certified Pre-Owned</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Featured Vehicles</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Current Specials</a></li>
-        </ul>
-      </nav>
-      <nav class="lg:col-span-2" aria-label="Service & Parts">
-        <div class="t-eyebrow text-cyan">Service &amp; Parts</div>
-        <ul class="list-none p-0 mt-4 space-y-2.5">
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Service Specials</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Parts Specials</a></li>
-        </ul>
-      </nav>
-      <nav class="lg:col-span-2" aria-label="Finance Center">
-        <div class="t-eyebrow text-cyan">Finance Center</div>
-        <ul class="list-none p-0 mt-4 space-y-2.5">
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Finance Application</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Payment Calculator</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Value Your Trade</a></li>
-        </ul>
-      </nav>
-      <nav class="lg:col-span-2" aria-label="Our Dealership">
-        <div class="t-eyebrow text-cyan">Our Dealership</div>
-        <ul class="list-none p-0 mt-4 space-y-2.5">
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Contact Us</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Directions</a></li>
-          <li><a href="#" class="t-body-sm text-white/70 hover:text-white transition">Our Blog</a></li>
-        </ul>
-      </nav>
     </div>
 
     <!-- contact + real map (contained, two columns) -->
-    <div class="container pb-14 md:pb-16">
-      <div class="grid lg:grid-cols-2 items-stretch rounded-lg overflow-hidden border border-white/10">
+    <div class="container pb-5">
+      <div class="row g-0 align-items-stretch rounded-lg overflow-hidden border border-white-10">
         <!-- contact (frosted glass) -->
-        <div class="p-8 md:p-10 lg:p-12 flex flex-col justify-center" style="background: rgba(255,255,255,0.06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
+        <div class="col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-center frosted">
           <div class="t-eyebrow text-cyan">Visit us</div>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=760+Jericho+Tpke,+Woodbury,+NY+11797" target="_blank" rel="noopener" class="t-h3 text-white block mt-3 hover:text-cyan transition">760 Jericho Tpke,<br />Woodbury, NY 11797</a>
-          <a href="tel:+15167657222" class="t-body text-white/75 hover:text-white transition inline-block mt-3">Sales: <span class="font-mono">(516) 765-7222</span></a>
-          <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 t-caption text-white/60 max-w-[280px]">
-            <dt>Mon – Fri</dt><dd class="font-mono text-right text-white/85">10:00 – 7:00</dd>
-            <dt>Saturday</dt><dd class="font-mono text-right text-white/85">10:00 – 6:00</dd>
-            <dt>Sunday</dt><dd class="font-mono text-right text-white/85">11:00 – 5:00</dd>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=760+Jericho+Tpke,+Woodbury,+NY+11797" target="_blank" rel="noopener" class="t-h3 text-white d-block mt-3 hover-text-cyan transition">760 Jericho Tpke,<br />Woodbury, NY 11797</a>
+          <a href="tel:+15167657222" class="t-body text-white-75 hover-text-white transition d-inline-block mt-3">Sales: <span class="font-mono">(516) 765-7222</span></a>
+          <dl class="d-grid mt-4 t-caption text-white-60" style="grid-template-columns:auto 1fr; column-gap:2rem; row-gap:.375rem; max-width:280px">
+            <dt>Mon – Fri</dt><dd class="font-mono text-end text-white-85">10:00 – 7:00</dd>
+            <dt>Saturday</dt><dd class="font-mono text-end text-white-85">10:00 – 6:00</dd>
+            <dt>Sunday</dt><dd class="font-mono text-end text-white-85">11:00 – 5:00</dd>
           </dl>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=760+Jericho+Tpke,+Woodbury,+NY+11797" target="_blank" rel="noopener" class="btn btn--primary mt-8 self-start">Get Directions
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=760+Jericho+Tpke,+Woodbury,+NY+11797" target="_blank" rel="noopener" class="btn btn--primary mt-4 align-self-start">Get Directions
+            <svg class="sz-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
         <!-- real Leaflet map -->
-        <div id="map" class="min-h-[320px] lg:min-h-[420px] w-full bg-navy"></div>
+        <div id="map" class="col-lg-6 bg-navy" style="min-height:320px"></div>
       </div>
     </div>
 
     <!-- bottom bar -->
-    <div class="border-t border-white/10">
-      <div class="container py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="t-caption text-white/55">© 2026 Drive Max USA. All rights reserved. · <a href="#" class="hover:text-white transition">Privacy Policy</a> · <a href="#" class="hover:text-white transition">Sitemap</a></div>
-        <div class="t-caption text-white/40">Powered by <a href="#" class="text-white/60 hover:text-white transition">All Auto Network</a></div>
+    <div class="border-top border-white-10">
+      <div class="container py-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+        <div class="t-caption text-white-55">© 2026 Drive Max USA. All rights reserved. · <a href="#" class="hover-text-white transition">Privacy Policy</a> · <a href="#" class="hover-text-white transition">Sitemap</a></div>
+        <div class="t-caption text-white-40">Powered by <a href="#" class="text-white-60 hover-text-white transition">All Auto Network</a></div>
       </div>
     </div>
   </footer>
+
+  <!-- Bootstrap 5.3 bundle (offcanvas, tabs, etc.) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
   <!-- Leaflet (real map) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1133,9 +1134,8 @@
     })();
   </script>
 
+  <!-- Page behaviour (custom; no Bootstrap equivalent) -->
   <script src="js/header.js"></script>
-  <script src="js/menu.js"></script>
-  <script src="js/tabs.js"></script>
   <script src="js/carousel.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/reveal.js"></script>
